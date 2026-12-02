@@ -1,0 +1,31 @@
+/*
+ * ScreenFlow Studio design tokens (Tailwind CSS v4).
+ * Import after `@import "tailwindcss";` in each app's global stylesheet.
+ * Dark-first: deep charcoal surfaces, soft neutral borders, violet accent.
+ */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+
+  --color-canvas: #0b0b0e;
+  --color-surface: #131318;
+  --color-surface-2: #1a1a21;
+  --color-surface-3: #23232c;
+  --color-border: #2a2a33;
+  --color-border-strong: #3a3a46;
+
+  --color-fg: #ededf2;
+  --color-fg-muted: #adadb9;
+  --color-fg-subtle: #8a8a98;
+
+  --color-accent: #8b7cf6;
+  --color-accent-strong: #7461f2;
+  --color-accent-fg: #ffffff;
+
+  --color-rec: #f2495c;
+  --color-warn: #f5b84a;
+  --color-ok: #3ecf8e;
+
+  --radius-panel: 14px;
+  --shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 12px 40px -12px rgb(0 0 0 / 0.6);
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@screenflow/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared design tokens (Tailwind v4 @theme) used by the desktop recorder and the web editor.",
+  "exports": {
+    "./theme.css": "./src/theme.css"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "screenflow": {
+      "command": "node",
+      "args": ["apps/web/mcp/screenflow-mcp.mjs"]
+    }
+  }
+}

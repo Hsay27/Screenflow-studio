@@ -1,0 +1,42 @@
+{
+  "name": "@screenflow/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "next build && playwright test",
+    "predev": "node scripts/copy-mediapipe.mjs",
+    "prebuild": "node scripts/copy-mediapipe.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.4.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@mediapipe/tasks-vision": "1.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@screenflow/edit-engine": "workspace:*",
+    "@screenflow/project-format": "workspace:*",
+    "@screenflow/shared": "workspace:*",
+    "@screenflow/ui": "workspace:*",
+    "@screenflow/video-engine": "workspace:*",
+    "@screenflow/zoom-engine": "workspace:*",
+    "lucide-react": "^1.67.0",
+    "mediabunny": "^1.65.1",
+    "next": "^16.4.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@tailwindcss/postcss": "^4.3.4",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.4"
+  }
+}

@@ -1,0 +1,65 @@
+# Packaging config. The main/preload/renderer bundles in out/ are
+# self-contained (all JS deps bundled) EXCEPT the native mouse hook
+# `uiohook-napi` (the only production `dependency`), which electron-builder
+# collects into node_modules together with its runtime dep `node-gyp-build`.
+# Its prebuilt N-API binaries (`prebuilds/<platform>-<arch>/*.node`) are
+# unpacked from the asar so they can be dlopen'ed.
+#
+# Signing is ENV-DRIVEN (see docs/RELEASE.md); with no credentials the build
+# is simply unsigned (set CSC_IDENTITY_AUTO_DISCOVERY=false to skip keychain
+# lookup on macOS):
+# - macOS signing:  CSC_LINK (+ CSC_KEY_PASSWORD) or a Developer ID identity
+#   in the keychain. Notarization runs automatically after signing ONLY when
+#   APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD + APPLE_TEAM_ID, or
+#   APPLE_API_KEY + APPLE_API_KEY_ID + APPLE_API_ISSUER are set
+#   (electron-builder 26 reads them; `mac.notarize` is deliberately left
+#   unset — setting it to false would disable notarization entirely).
+# - Windows signing: WIN_CSC_LINK / WIN_CSC_KEY_PASSWORD (or CSC_LINK /
+#   CSC_KEY_PASSWORD) with a .pfx/.p12 certificate.
+# The app icon is build/icon.png (1024x1024, generated in-repo; electron-builder
+# derives .icns/.ico from it).
+appId: com.screenflow.studio
+productName: ScreenFlow Studio
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+  # Ship only what uiohook-napi needs at runtime (dist + prebuilds).
+  - '!**/node_modules/uiohook-napi/{libuiohook,src,binding.gyp,README.md}'
+  - '!**/node_modules/uiohook-napi/libuiohook/**'
+  - '!**/node_modules/uiohook-napi/src/**'
+npmRebuild: false
+asar: true
+asarUnpack:
+  - '**/node_modules/uiohook-napi/prebuilds/**'
+mac:
+  category: public.app-category.video
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # notarize: left unset on purpose → env-driven (see header).
+  extendInfo:
+    NSMicrophoneUsageDescription: ScreenFlow Studio records your microphone only while you are recording.
+    NSCameraUsageDescription: ScreenFlow Studio records your camera only when you enable the webcam overlay.
+    NSScreenCaptureUsageDescription: ScreenFlow Studio records the screen or window you select.
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  # Signs only when WIN_CSC_LINK/CSC_LINK is provided; otherwise unsigned.
+  signtoolOptions:
+    signingHashAlgorithms: [sha256]
+    rfc3161TimeStampServer: http://timestamp.digicert.com
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+linux:
+  target: [AppImage]
+  category: Video

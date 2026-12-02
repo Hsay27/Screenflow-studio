@@ -1,0 +1,46 @@
+{
+  "name": "@screenflow/desktop",
+  "productName": "ScreenFlow Studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ScreenFlow Studio desktop recorder",
+  "author": "ScreenFlow Studio",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "electron-vite build && playwright test",
+    "package": "electron-vite build && electron-builder --config electron-builder.yml",
+    "package:mac": "electron-vite build && electron-builder --config electron-builder.yml --mac",
+    "package:win": "electron-vite build && electron-builder --config electron-builder.yml --win"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@screenflow/project-format": "workspace:*",
+    "@screenflow/shared": "workspace:*",
+    "@screenflow/ui": "workspace:*",
+    "@tailwindcss/vite": "^4.3.4",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^45.2.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^5.0.0",
+    "lucide-react": "^1.67.0",
+    "mediabunny": "^1.65.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.4",
+    "vite": "^7.3.7",
+    "zod": "^4.6.7",
+    "zustand": "^5.0.16"
+  },
+  "dependencies": {
+    "uiohook-napi": "1.5.5"
+  }
+}

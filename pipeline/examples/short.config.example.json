@@ -1,0 +1,21 @@
+{
+  "name": "my-product-short",
+  "dir": "my-product-rec",
+  "focusX": 0.25,
+  "cam": [
+    [0, 4500, 1.0, 0.27, 0],
+    [4500, 15000, 1.0, 0.86, 700],
+    [15000, 30000, 1.25, 0.42, 600]
+  ],
+  "blurs": [[0, 30000, 0.31, 0.22, 0.06, 0.28]],
+  "hook": [150, 4500, "Every customer. ONE profile."],
+  "pills": [
+    [5400, 15000, "Customer 360° profile"],
+    [17600, 30000, "Smart views & filters"]
+  ],
+  "end": [30000, 35000, "My Product"],
+  "cta": "Follow for more · example.com",
+  "music": "music/short-bed.mp3",
+  "accent": "#5b4cf0",
+  "summary": "My Product short (9:16): hook headline, feature labels, bold captions, music, end card."
+}

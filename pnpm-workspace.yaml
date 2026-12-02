@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 10 blocks dependency install scripts by default. These are the only
+# packages allowed to run them (Electron downloads its binary in postinstall).
+onlyBuiltDependencies:
+  - electron
+  - esbuild
+  - sharp
+  - '@tailwindcss/oxide'
+  - unrs-resolver

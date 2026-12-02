@@ -1,0 +1,108 @@
+# What is not done
+
+An honest list of what this project does not do yet, what was built but not
+verified, and what is known to be rough. Written on 2026-11-13. The ordered
+task list with acceptance tests is in [`PLAN.md`](PLAN.md); this file is the
+plain-language summary. Update both when something here gets finished.
+
+## Not built
+
+### Making a video in one step
+
+- **No single spec file.** A video still takes several commands (measure the
+  narration, plan the cuts, narrate, import, run a recipe, export). One file
+  in, one video out is task 1.1.
+- **One recipe only.** `pipeline/make_short.py` makes a 9:16 short. The 16:9
+  product-demo recipe exists only as one-off scripts outside the repo
+  (task 1.2).
+- **Beats are written by hand.** Action times and narration lines in
+  `beats.json` are typed per video (task 1.5).
+- **Narration is a script, not a tool.** An MCP client cannot generate a
+  voiceover by itself; it has to run `pipeline/narrate.mjs` (task 3.6).
+- **No review tool.** Nothing checks an edit for text that overflows,
+  captions covering labels, or unblurred private data before export
+  (task 1.6).
+
+### Recording
+
+- **Tour recording needs outside software.** `pipeline/tourlib.py` depends on
+  a separate browser-automation server and on macOS `screencapture`. An
+  in-repo recorder is task 1.3.
+- **Windows and Linux.** The desktop recorder builds for Windows but has never
+  been run there. Linux is untested.
+
+### Editing
+
+- **No picture-in-picture.** An added clip replaces the picture while it
+  plays; it cannot sit on top of the main video (task 2.3).
+- **No transitions between clips.** Only a fade at the very start and end
+  (task 2.5).
+- **No keyframes.** Texts and images cannot move, scale or rotate over time
+  (task 3.3).
+- **No brand kit.** Colours, fonts, logo, intro and outro are set per video
+  (task 3.1). Custom fonts are not supported (task 3.2).
+- **No caption translation** (task 3.5).
+- **Loudness is estimated, not measured.** There is no true -14 LUFS
+  mastering, and noise reduction is a simple filter and gate (task 3.4).
+- **Analysis covers the main recording only.** Transcription, silence
+  detection, scene detection and dead-air detection ignore added clips.
+- **Added clips show raw timeline numbers.** The properties of an added clip
+  show its position on the internal source timeline instead of the time
+  inside the clip.
+
+### Projects and platform
+
+- **Projects live in one browser profile.** An edit cannot be moved to
+  another machine, browser or profile; only the original recording folder is
+  portable (task 1.4).
+- **Duplicating a project shares its asset files.** Deleting the original
+  breaks the copy's music and added footage.
+- **No render queue.** One export at a time; no batch of formats from one
+  edit (task 4.1).
+- **No stable public API.** The local HTTP API works with the bridge token
+  but is unversioned (task 4.4). Everything is loopback-only by design; there
+  is no remote access (task 4.5).
+- **No auto-update, cloud sync, accounts or billing.**
+
+### Interface
+
+- **Editor side panels were polished, not redesigned.** They are still dense
+  and assume the user knows video editing.
+- **No light theme.**
+- **No narrow-window layout.** The editor needs a window at least 1024 px
+  wide; phones and small tablets cannot edit.
+- **Accessibility is partial.** Keyboard focus, dialog focus trapping, text
+  contrast and reduced motion are handled. A full screen-reader pass was not
+  done, and the timeline cannot be operated by keyboard alone.
+- **No first-run tour.** The "What next?" panel is the only guidance.
+
+## Built but not verified
+
+- **Tour recording from the repo copy.** `pipeline/tourlib.py` and
+  `build_project.py` were copied from working scripts with paths made
+  configurable. They were not re-run from the repo.
+- **The Claude API-key path.** The AI editor was exercised through a Claude
+  Code login. The path that uses `ANTHROPIC_API_KEY` was never run.
+- **Real code signing and the release workflow.** Unsigned builds work;
+  signing, notarization and the GitHub release workflow were never run.
+- **Subjective quality.** Audio enhancement, cursor effects and caption
+  styles are tested for correctness, not for how good they look or sound.
+- **Preview sound of added clips.** Export audio for an added clip was
+  measured on a real file. The live preview's sound for added clips was not
+  listened to.
+- **Browser tests in CI.** They pass locally in real Chrome; CI runs only
+  typecheck, lint, unit tests and builds (task 4.2).
+- **`pipeline/frames.swift`.** It needs a Swift toolchain that matches the
+  macOS SDK. Where it does not, use the `inspect_video_frames` tool.
+
+## Known rough edges
+
+- In dev mode a tab that was open while source files changed keeps stale
+  code. Calls to it fail after 8 s with a message to reload it.
+- Full control assumes the agent has the project to itself. Applying is
+  refused while the person is mid-drag, but nothing merges simultaneous
+  edits.
+- The web build prints one harmless Turbopack warning about dynamic file
+  access in `lib/agent-bridge/relay.ts`.
+- There is no licence file. Until one is added, the code is public to read
+  but not licensed for reuse.
