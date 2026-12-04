@@ -36,7 +36,8 @@ plain-language summary. Update both when something here gets finished.
 - **No picture-in-picture.** An added clip replaces the picture while it
   plays; it cannot sit on top of the main video (task 2.3).
 - **No transitions between clips.** Only a fade at the very start and end
-  (task 2.5).
+  (task 2.5). Animated story episodes work around this: FFmpeg makes each
+  transition as its own short clip ([`STORY_EDIT.md`](STORY_EDIT.md)).
 - **No keyframes.** Texts and images cannot move, scale or rotate over time
   (task 3.3).
 - **No brand kit.** Colours, fonts, logo, intro and outro are set per video
@@ -127,6 +128,17 @@ plain-language summary. Update both when something here gets finished.
   - The QA is a set of measurements (ground gap, overlaps, bones, framing,
     black or flat frames). It does not judge whether a pose looks natural.
     Looking at the frames is still needed.
+
+- **Dialogue and audio ([`DIALOGUE_AUDIO.md`](DIALOGUE_AUDIO.md)).**
+  - ElevenLabs has not been called from the story engine: it is off until
+    you switch it on, and characters written for it speak with their local
+    fallback.
+  - Only two Windows voices are installed (Hazel, Zira, both female);
+    male characters use Piper speakers for now.
+  - Forced alignment (whisper.cpp) is good to about ±100 ms per word; very
+    short words next to a misheard one can still be short in the karaoke.
+  - Your own recordings were tested with a generated take, not a real
+    microphone recording.
 
 ## Known rough edges
 

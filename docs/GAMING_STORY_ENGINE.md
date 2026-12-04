@@ -497,22 +497,35 @@ lighting. G2 turns it into a structured, tested renderer.
       render becomes a project. _Done when:_ a 10 s, two-shot story is
       rendered, imported, `get_project_info` shows the right duration and
       size, and `render_video` validation passes (already true for the smoke
-      test, done by hand).
+      test, done by hand). _Progress:_ `render --clips` writes scene clips
+      and an edit plan, and `pnpm story:edit` imports them through the MCP
+      server ([`STORY_EDIT.md`](STORY_EDIT.md)). The MCP-side tools are
+      still to do.
 
 ### G3, voice, subtitles, one command
 
 - [ ] **G3.1** `generate_dialogue_audio`, built from `narrate.mjs`: a voice
       per character, line cache, one levelled stem, word timings.
+      _Progress:_ `pnpm story:board voices` does this for storyboards
+      (Windows speech, Piper, ElevenLabs behind a switch, recordings;
+      measured or force-aligned word timings; cache; checks):
+      [`DIALOGUE_AUDIO.md`](DIALOGUE_AUDIO.md). The MCP tool is still to do.
 - [ ] **G3.2** Caption `speaker` field (schema default `null`, so old
       projects load unchanged) and per-speaker colour in the caption style.
       Full rule 1 recipe plus compositor test.
-- [ ] **G3.3** Lip sync: Rhubarb cues drive the mouth (working in the
+- [x] **G3.3** Lip sync: Rhubarb cues drive the mouth (working in the
       prototype); add texture-swap faces and expressions per emotion.
+      _Done:_ bone, shape-key (simple, ARKit, Oculus presets) and texture
+      mouths; expressions; blinks.
 - [ ] **G3.4** `assemble_story` and `pipeline/story/make_story.mjs`.
       _Done when:_ `node pipeline/story/make_story.mjs pipeline/examples/story/lost-mine.md --provider piper`
       produces a validated MP4 in `%USERPROFILE%\Videos\ScreenFlow Studio\`
       with no clicks. Subtitles match the spoken lines, and a person has
-      watched it.
+      watched it. _Progress:_ the assembly is built: `pnpm story:edit` turns
+      a render into a branded, captioned, scored episode in ScreenFlow
+      Studio, and exports and checks it. `pnpm story:e2e` runs script to
+      checked MP4 on Windows ([`STORY_EDIT.md`](STORY_EDIT.md)). Still to
+      do: the single command from a script, and a person watching it.
 
 ### G4, cinematography and sound
 
@@ -559,8 +572,16 @@ lighting. G2 turns it into a structured, tested renderer.
 - [ ] **G6.2** Per-shot render cache, so changing one line re-renders only
       the shots it touches. _Progress:_ per scene: a manifest of hashes,
       `--resume` and `--scene`; a scene that fails does not stop the others.
-- [ ] **G6.3** One story, two formats: 16:9 and a 9:16 short (native
-      vertical framing, not a crop).
+- [x] **G6.3** One story, two formats: 16:9 and a 9:16 short (native
+      vertical framing, not a crop). _Done:_ `production/reframe.mjs` plans
+      the cameras again for 9:16 (one character at a time, closer, travel
+      followed) and Blender renders only the Short's frames, at 60 fps
+      ([`PRODUCTION.md`](PRODUCTION.md)).
+- [x] **G6.5** YouTube production queue: an episode and 3–5 Shorts per
+      job, previews validated before the final render, moments (twist,
+      emotional, funny, action), thumbnails, titles, descriptions, tags,
+      chapters and captions, saved for review, never uploaded
+      (`pnpm story:produce`, [`PRODUCTION.md`](PRODUCTION.md)).
 - [ ] **G6.4** Story projects on disk (needs PLAN task 1.4).
 
 ### G7, optional backends

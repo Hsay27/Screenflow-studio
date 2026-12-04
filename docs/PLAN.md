@@ -192,8 +192,10 @@ Its tasks (G0–G7) are tracked in that file. The toolchain, the dev
 environment, the gaming asset library
 ([`ASSET_LIBRARY.md`](ASSET_LIBRARY.md)) and the script-to-storyboard engine
 with animatics ([`STORYBOARD.md`](STORYBOARD.md)) and the 3D animation engine
-([`ANIMATION_ENGINE.md`](ANIMATION_ENGINE.md)) are built. Next: final-quality
-renders reviewed, and assembling the finished video (G3.4).
+([`ANIMATION_ENGINE.md`](ANIMATION_ENGINE.md)), dialogue and audio
+([`DIALOGUE_AUDIO.md`](DIALOGUE_AUDIO.md)) and the edit in ScreenFlow Studio
+([`STORY_EDIT.md`](STORY_EDIT.md)) are built. Next: one command from script
+to saved video (G3.4), and a person watching a final-quality episode.
 
 ## Known issues
 
@@ -434,3 +436,89 @@ renders reviewed, and assembling the finished video (G3.4).
   - **Checks:** typecheck, lint, 147 unit tests, format, 41 story tests, 24
     Python tests and ruff pass. The e2e browser tests were not run (no
     editor code changed).
+
+- **2026-12-04** (night): dialogue and audio (`docs/DIALOGUE_AUDIO.md`).
+  - **Voice providers:**
+    - Windows speech, with measured word timings and SSML delivery;
+    - Piper (offline neural, CC BY 4.0);
+    - ElevenLabs, off until switched on in `~/.screenflow/voice.json`,
+      with a local fallback per character and a per-run character cap;
+    - your own recordings.
+  - **Shared code:** the voice code is shared with `narrate.mjs` through
+    `pipeline/tts/`. Windows narration now gets real word timings
+    instead of estimates.
+  - **Per character:** voice, speed, pitch (Rubber Band), volume, language,
+    emotion and direction delivery, pronunciations (subtitles keep the
+    script's words).
+  - **Before animation:** speech is made first, trimmed and levelled to −20
+    dBFS. Word timings come from the voice, from forced alignment
+    (whisper.cpp, installed, MIT), or are an estimate that is labelled as
+    one. The cache never re-makes or re-bills a line; timing changes
+    re-time cached audio.
+  - **Faces:** Rhubarb mouth shapes drive bones, shape keys (simple, ARKit,
+    Oculus) or a pixel mouth texture. The words drive head dips, question
+    tilts, listener nods and mirrored expressions. Shot / reverse-shot
+    singles are framed on the audience side, and close shots aim at the
+    real head.
+  - **Sound:** landing, cloth, door creak and thud effects; meadow, park,
+    night, rain and indoor ambience; voices, effects and a bed that ducks
+    under speech.
+  - **Subtitles:** word-timed karaoke (.ass, burned in), .vtt with word
+    timestamps, and .srt.
+  - **Checks on the delivered track:** overlap, clipping and cut-offs,
+    speaker and voice identity, placement by cross-correlation, subtitle
+    timing, lip-sync range.
+  - **Sample:** `generic-firefly-count`, Sam and Mira talking (Windows
+    Zira; Piper fallback for an ElevenLabs voice). 21.6 s at 1280×720,
+    24 fps, 0 QA errors, 0 dialogue errors. Every line is within 5 ms of its
+    plan, and the mouths open and close at the cued times in the frames.
+  - **Fixed from the output:**
+    - numbers heard as digits;
+    - the last word running past the speech;
+    - stale cached timings;
+    - squeezed words;
+    - close-ups missing a seated face;
+    - singles showing the back of the speaker's head;
+    - music too loud under dialogue;
+    - the subtitle font path escape.
+  - **Checks:** typecheck, lint, 209 unit tests, format, 57 story tests
+    (one runs the real tools), 28 Python tests and ruff pass. The e2e
+    browser tests were not run (no editor code changed).
+- **2026-12-04** (night, later): animated episodes edited in ScreenFlow
+  Studio (`docs/STORY_EDIT.md`).
+  - **Render side:** `story:board render --clips` writes one MP4 per scene
+    with its own dialogue, effects and ambience (no music, slate or
+    burned-in subtitles), and `clips/edit-plan.json`. Scenes take an
+    optional `transition` (cut, crossfade, dip, wipe).
+  - **Editor side:** `pnpm story:edit` goes through the MCP server only:
+    - import the scenes;
+    - add FFmpeg-made transition clips, shortened to stay clear of words;
+    - turn off auto zoom, cursor effects and edit sounds; make the frame
+      full-bleed;
+    - add title and end cards with the logo, and a watermark;
+    - set the cut list;
+    - add karaoke captions on the measured word timings;
+    - add music that ducks under the scenes' speech, with fades;
+    - check the draft and render preview frames;
+    - apply (full control) or propose;
+    - export, save and check the file.
+  - **Editor changes (rule 1):**
+    - caption `words` timings, used by the word-highlight presets;
+    - `ducksMusic` on added video clips, in the preview and the export;
+    - `get_timeline` lists image cards;
+    - fix: an image card on an added scene past the main recording was
+      rejected.
+  - **Checks on the saved MP4:** format, size, fps and length; no black
+    or flat frames; scenes full-bleed against their clips; captions drawn;
+    music under the title; every spoken line found within 60 ms.
+  - **`pnpm story:e2e`** (Windows): render a two-scene test story, edit it
+    in a separate headless editor with full control, export, check, and
+    stop only what it started. It passes from a fresh render in 48 s
+    (1280×720, 24 fps, 17.96 s, a dip between the scenes, every line
+    heard 26 ms after its plan). Frames looked at by eye.
+  - **Checks:** typecheck, lint, 213 unit tests, format, 65 story tests,
+    28 Python tests and ruff (F, E9) pass. Browser tests: 4 pass. The 22
+    that need a fixture were skipped, because there is no
+    `SF_FIXTURE_PROJECT` recording on this machine. The two
+    `SF_FIXTURE_VIDEO` tests pass with the exported episode as the
+    fixture.

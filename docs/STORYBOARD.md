@@ -29,9 +29,11 @@ without Claude at all; Claude makes the draft good.
 pnpm story:board draft  pipeline/story/stories/minecraft-diamond-problem.md   # writes *.board.json
 pnpm story:board catalog --game minecraft     # cast, environments + marks, props, clips, audio, effects
 pnpm story:board check  <file.board.json>     # exit 1 when something would break a render
-pnpm story:board render <file.board.json>     # checks, then voices, lip sync, animatic, storyboard
+pnpm story:board voices <file.board.json>     # dialogue only: voices, word timings, mix, subtitles, checks
+pnpm story:board render <file.board.json>     # checks, then dialogue, animation, subtitles, storyboard
 pnpm story:board render <file.board.json> --stills          # one picture per shot, no video
 pnpm story:board render <file.board.json> --quality preview # bigger and slower; "final" when asked
+pnpm story:board render <file.board.json> --clips           # also scene clips + edit plan for pnpm story:edit
 pnpm story:board commit <file.board.json>     # record the episode in its series bible
 pnpm story:board bible  kip-and-nova          # what the series remembers
 ```
@@ -88,7 +90,7 @@ new version gets a new schema file and a migration; old boards keep working.
 | `characters`         | personality, cast sheet (`cast`: appearance), `voice` (Piper model and speaker, rate), aliases, relationships, starting inventory                                                                                                                                              |
 | `locations`          | environment id from the game profile, description                                                                                                                                                                                                                              |
 | `items`              | things that can be held, given and dropped, with their asset                                                                                                                                                                                                                   |
-| `scenes[]`           | location, time of day, lighting preset, atmosphere, mood, music, props, `cast` (start position, facing, emotion, holding), continuity notes                                                                                                                                    |
+| `scenes[]`           | location, time of day, lighting preset, atmosphere, mood, music, props, `cast` (start position, facing, emotion, holding), continuity notes, `transition` into the scene (cut, crossfade, dip, wipe; used by `story:edit`)                                                     |
 | `scenes[].shots[]`   | `camera`: size (extreme_wide … extreme_closeup), subject (character, group, mark, prop or `[x, y, z]`), angle (relative to the subject's facing unless `world`), elevation, move (static, dolly_in/out, orbit, crane_up/down, truck, follow, handheld), lens; estimated length |
 | `shots[].beats[]`    | kind (dialogue, narration, action, pause), the line's text exactly as written and its `source.line`, character, emotion, actions, sound and visual effects, highlight                                                                                                          |
 | `cuts`, `edit`       | lines left out (each with a reason), changed lines (`edit.reason`)                                                                                                                                                                                                             |
@@ -159,9 +161,10 @@ committed again. `bible <series>` prints the recap.
 
 ## Rendering
 
-- **Voices:** Piper, one batch per voice, cached by text, model, speaker and
-  rate.
-- **Lip sync:** Rhubarb mouth cues for faces that have mouths.
+- **Dialogue:** every line made first (Windows speech, Piper, ElevenLabs
+  only when you switch it on, or your recordings), timed word by word,
+  lip-synced and cached. Scenes then last as long as the speech. See
+  [`DIALOGUE_AUDIO.md`](DIALOGUE_AUDIO.md).
 - **Schedule:** [`timing.mjs`](../pipeline/story/storyboard/timing.mjs) turns
   the board into frame-accurate scene specs: positions, walk and run paths,
   turns, clips, expressions, holds and drops, cameras, captions, sounds and
@@ -172,7 +175,13 @@ committed again. `bible <series>` prints the recap.
   rendered again on their own (`--resume`, `--scene`). The animation
   engine, cameras, worlds and visual checks are described in
   [`ANIMATION_ENGINE.md`](ANIMATION_ENGINE.md).
-- **Sound:** FFmpeg mixes voices, sounds and music into the animatic.
+- **Sound:** FFmpeg mixes voices, effects, music and ambience (the bed
+  ducks under speech). Word-timed subtitles are burned in, and the
+  dialogue is checked on the delivered track.
+- **Scene clips (`--clips`):** one MP4 per scene with its own sound (no
+  music, no slate, no burned-in subtitles) and `clips/edit-plan.json`, for
+  editing the episode in ScreenFlow Studio with `pnpm story:edit`
+  ([`STORY_EDIT.md`](STORY_EDIT.md)).
 
 The animatic is EEVEE at 640×360 (or 360×640), rendering every second frame
 for 12 fps. On the RTX 4060 laptop a 30-second short takes about one minute.

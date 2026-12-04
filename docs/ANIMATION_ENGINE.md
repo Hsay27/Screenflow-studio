@@ -78,6 +78,12 @@ adds a hint of body language (45 % of the emotion layer).
 - **Collisions.** Scenery is tested on the way. Character overlaps and walls
   are measured by the QA after the build.
 
+Talking is covered in [`DIALOGUE_AUDIO.md`](DIALOGUE_AUDIO.md):
+
+- mouths driven by bones, shape keys or a texture;
+- head moves on stressed words and questions;
+- listener nods and reactions.
+
 ## Places characters use
 
 Each environment lists what can be used in its game profile
