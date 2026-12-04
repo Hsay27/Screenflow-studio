@@ -1,0 +1,11 @@
+{
+  "id": "kato",
+  "game": "tactical",
+  "name": "Kato",
+  "description": "Recon specialist: navy gear, cap with a teal visor, pistol.",
+  "look": "kato",
+  "props": {},
+  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 15 },
+  "personality": "Quick, observant, explains the plan.",
+  "tags": ["hero"]
+}

@@ -1,0 +1,520 @@
+{
+  "schema": "screenflow.storyboard",
+  "version": 1,
+  "id": "race-to-the-lookout",
+  "title": "Race to the Lookout",
+  "logline": "Kip challenges Nova to a race up the lookout tower. Nova has other plans.",
+  "game": "minecraft",
+  "format": "episode",
+  "aspect": "16:9",
+  "source": {
+    "path": "pipeline/story/stories/minecraft-race-to-the-lookout.md",
+    "sha256": "32c84ddc3b009a638d7ab557dee7fb6e0eebb3ac8fedda595cd6828d841e0c88",
+    "lines": 43
+  },
+  "plan": {
+    "interpreter": "claude-code",
+    "draftedAt": "2026-12-04T10:16:12.554Z",
+    "revisions": [
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T10:16:41.185Z",
+        "note": "Staged the race: Nova mines the stone by the path, Kip sprints in and challenges her over her shoulder; scene 2 has Kip climb the tower ladder while Nova walks to the cottage, an orbit on Kip cheering at the top, Nova opening the cottage door, and a reveal on Kip. Late-afternoon light into sunset with falling leaves."
+      }
+    ],
+    "notes": []
+  },
+  "characters": [
+    {
+      "id": "kip",
+      "name": "Kip",
+      "cast": "cast.kip",
+      "personality": "curious explorer who never reads the instructions",
+      "appearance": {
+        "summary": "Cheerful explorer in an orange hoodie. Classic (4 px) arms, animated face overlay.",
+        "version": 6,
+        "sheetSha256": "ade9881bdd665776f139c694d2f419dbc18a40133bbdfbab10b3adda108b8efb",
+        "turnaround": "cast.kip/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 200
+      },
+      "inventory": []
+    },
+    {
+      "id": "nova",
+      "name": "Nova",
+      "cast": "cast.nova",
+      "personality": "practical miner with a dry sense of humour",
+      "appearance": {
+        "summary": "Calm builder in a teal jacket who always carries a pickaxe. Slim (3 px) arms, animated face overlay.",
+        "version": 5,
+        "sheetSha256": "03410a671ad511e44c5a4bcb195724b78271b130fd352d04ba12dd9b337b4d49",
+        "turnaround": "cast.nova/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 92
+      },
+      "inventory": ["pickaxe"]
+    }
+  ],
+  "items": {
+    "pickaxe": {
+      "name": "pickaxe",
+      "asset": "minecraft.prop.pickaxe"
+    }
+  },
+  "locations": [
+    {
+      "id": "meadow",
+      "name": "Voxel meadow with cottage",
+      "environment": "minecraft.env.meadow",
+      "description": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The meadow in the late afternoon",
+      "source": {
+        "line": 12,
+        "end": 24
+      },
+      "location": "meadow",
+      "timeOfDay": "day",
+      "lighting": "day",
+      "mood": "playful",
+      "music": {
+        "id": "shared.music.adventure-loop",
+        "volume": 0.25
+      },
+      "props": [
+        {
+          "id": "stone",
+          "asset": "minecraft.prop.stone-block",
+          "at": [2.9, -0.6, 0]
+        }
+      ],
+      "cast": [
+        {
+          "character": "nova",
+          "at": "mine_spot",
+          "facing": 90,
+          "holding": "pickaxe",
+          "emotion": "thinking"
+        },
+        {
+          "character": "kip",
+          "at": "path_west",
+          "facing": 90,
+          "emotion": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s1.sh1",
+          "camera": {
+            "preset": "establishing",
+            "size": "extreme_wide",
+            "subject": "nova",
+            "angle": -25,
+            "elevation": 22
+          },
+          "beats": [
+            {
+              "id": "s1.sh1.b1",
+              "kind": "action",
+              "description": "Nova mines the stone block by the path.",
+              "source": {
+                "line": 15
+              },
+              "actions": [
+                {
+                  "do": "mine",
+                  "who": "nova",
+                  "verb": "mines",
+                  "target": "stone"
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.block-break",
+                  "at": 0
+                }
+              ],
+              "duration": {
+                "estimate": 2.25
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.25
+          }
+        },
+        {
+          "id": "s1.sh2",
+          "camera": {
+            "preset": "tracking",
+            "size": "full",
+            "subject": "kip"
+          },
+          "beats": [
+            {
+              "id": "s1.sh2.b1",
+              "kind": "action",
+              "description": "Kip sprints to the clearing.",
+              "source": {
+                "line": 18
+              },
+              "actions": [
+                {
+                  "do": "sprint_to",
+                  "who": "kip",
+                  "verb": "sprints",
+                  "to": "path_center"
+                }
+              ],
+              "duration": {
+                "estimate": 1.3
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.3
+          }
+        },
+        {
+          "id": "s1.sh3",
+          "camera": {
+            "preset": "over_shoulder",
+            "size": "medium_close",
+            "subject": "kip",
+            "over": "nova"
+          },
+          "beats": [
+            {
+              "id": "s1.sh3.b1",
+              "kind": "dialogue",
+              "character": "kip",
+              "text": "Nova! Race you to the lookout!",
+              "source": {
+                "line": 21
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 2.66
+              },
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "nova",
+                  "verb": "turns",
+                  "target": "kip"
+                },
+                {
+                  "do": "point",
+                  "who": "kip",
+                  "verb": "points",
+                  "target": "lookout",
+                  "at": 0.4
+                }
+              ]
+            }
+          ],
+          "duration": {
+            "estimate": 2.66
+          }
+        },
+        {
+          "id": "s1.sh4",
+          "camera": {
+            "preset": "closeup",
+            "size": "closeup",
+            "subject": "nova",
+            "angle": "three_quarter_right"
+          },
+          "beats": [
+            {
+              "id": "s1.sh4.b1",
+              "kind": "dialogue",
+              "character": "nova",
+              "text": "You always lose.",
+              "source": {
+                "line": 24
+              },
+              "emotion": "thinking",
+              "duration": {
+                "estimate": 2
+              },
+              "actions": [
+                {
+                  "do": "cross_arms",
+                  "who": "nova",
+                  "verb": "crosses her arms"
+                }
+              ]
+            }
+          ],
+          "duration": {
+            "estimate": 2
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 8.21
+      },
+      "world": {
+        "hour": 16.5,
+        "fog": 0.006
+      }
+    },
+    {
+      "id": "s2",
+      "title": "The lookout at sunset",
+      "source": {
+        "line": 26,
+        "end": 42
+      },
+      "location": "meadow",
+      "timeOfDay": "sunset",
+      "lighting": "golden_hour",
+      "mood": "playful",
+      "music": {
+        "id": "shared.music.adventure-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "kip",
+          "at": "path_center",
+          "facing": 60,
+          "emotion": "happy"
+        },
+        {
+          "character": "nova",
+          "at": "mine_spot",
+          "facing": 60,
+          "holding": "pickaxe"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s2.sh1",
+          "camera": {
+            "preset": "third_person",
+            "size": "full",
+            "subject": "kip"
+          },
+          "beats": [
+            {
+              "id": "s2.sh1.b1",
+              "kind": "action",
+              "description": "Kip runs to the ladder and climbs the tower. Nova walks to the yard.",
+              "source": {
+                "line": 29
+              },
+              "actions": [
+                {
+                  "do": "run_to",
+                  "who": "kip",
+                  "verb": "runs",
+                  "to": "tower_ladder"
+                },
+                {
+                  "do": "climb",
+                  "who": "kip",
+                  "verb": "climbs",
+                  "to": "tower_ladder"
+                },
+                {
+                  "do": "walk_to",
+                  "who": "nova",
+                  "verb": "walks",
+                  "to": "cottage_yard",
+                  "at": 0.6
+                }
+              ],
+              "duration": {
+                "estimate": 9.75
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 9.75
+          }
+        },
+        {
+          "id": "s2.sh2",
+          "camera": {
+            "preset": "orbit",
+            "size": "full",
+            "subject": "kip",
+            "amount": 60
+          },
+          "beats": [
+            {
+              "id": "s2.sh2.b1",
+              "kind": "action",
+              "description": "Kip cheers.",
+              "source": {
+                "line": 32
+              },
+              "actions": [
+                {
+                  "do": "cheer",
+                  "who": "kip",
+                  "verb": "cheers"
+                }
+              ],
+              "duration": {
+                "estimate": 2
+              }
+            },
+            {
+              "id": "s2.sh2.b2",
+              "kind": "dialogue",
+              "character": "kip",
+              "text": "I win! I win!",
+              "source": {
+                "line": 34
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 1.89
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.89
+          }
+        },
+        {
+          "id": "s2.sh3",
+          "camera": {
+            "preset": "slow_dolly",
+            "size": "full",
+            "subject": "nova",
+            "angle": 150,
+            "amount": 0.12
+          },
+          "beats": [
+            {
+              "id": "s2.sh3.b1",
+              "kind": "action",
+              "description": "Nova opens the cottage door.",
+              "source": {
+                "line": 37
+              },
+              "actions": [
+                {
+                  "do": "open_door",
+                  "who": "nova",
+                  "verb": "opens",
+                  "target": "cottage_door"
+                }
+              ],
+              "duration": {
+                "estimate": 3.7
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.7
+          }
+        },
+        {
+          "id": "s2.sh4",
+          "camera": {
+            "size": "medium_close",
+            "subject": "nova",
+            "angle": "three_quarter_right"
+          },
+          "beats": [
+            {
+              "id": "s2.sh4.b1",
+              "kind": "dialogue",
+              "character": "nova",
+              "text": "Dinner's ready.",
+              "source": {
+                "line": 39
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 1.12
+              },
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "nova",
+                  "verb": "turns",
+                  "target": "kip"
+                }
+              ]
+            }
+          ],
+          "duration": {
+            "estimate": 1.12
+          }
+        },
+        {
+          "id": "s2.sh5",
+          "camera": {
+            "preset": "reveal",
+            "size": "wide",
+            "subject": "kip"
+          },
+          "beats": [
+            {
+              "id": "s2.sh5.b1",
+              "kind": "action",
+              "description": "Kip facepalms.",
+              "source": {
+                "line": 42
+              },
+              "actions": [
+                {
+                  "do": "facepalm",
+                  "who": "kip",
+                  "verb": "facepalms"
+                }
+              ],
+              "duration": {
+                "estimate": 1.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.8
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 20.26
+      },
+      "world": {
+        "hour": 18,
+        "hourEnd": 19.2,
+        "fog": 0.012,
+        "weather": "leaves"
+      }
+    }
+  ],
+  "cuts": [],
+  "estimates": {
+    "seconds": 28.47,
+    "words": 15
+  }
+}

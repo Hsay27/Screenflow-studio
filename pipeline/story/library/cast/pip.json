@@ -1,0 +1,12 @@
+{
+  "id": "pip",
+  "game": "roblox",
+  "name": "Pip",
+  "description": "Friendly guide with a white bob and a yellow backpack, short sleeves. Classic R6.",
+  "rig": "r6",
+  "look": "pip",
+  "props": {},
+  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 45 },
+  "personality": "Helpful, patient, explains the rules of each game.",
+  "tags": ["hero"]
+}

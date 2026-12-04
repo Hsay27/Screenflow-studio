@@ -1,0 +1,13 @@
+{
+  "id": "nova",
+  "game": "minecraft",
+  "name": "Nova",
+  "description": "Calm builder in a teal jacket who always carries a pickaxe. Slim (3 px) arms, animated face overlay.",
+  "rig": "block-slim",
+  "skin": { "asset": "minecraft.skin.nova" },
+  "face": "overlay",
+  "props": { "grip": "minecraft.prop.pickaxe" },
+  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 92 },
+  "personality": "Practical, dry humour, explains how things work.",
+  "tags": ["hero"]
+}

@@ -1,0 +1,670 @@
+{
+  "schema": "screenflow.storyboard",
+  "version": 1,
+  "id": "kip-and-nova-1-the-diamond-problem",
+  "title": "The Diamond Problem",
+  "logline": "Kip finds a \"diamond\". Nova has doubts.",
+  "game": "minecraft",
+  "series": "kip-and-nova",
+  "episode": 1,
+  "format": "short",
+  "aspect": "9:16",
+  "source": {
+    "path": "pipeline/story/stories/minecraft-diamond-problem.md",
+    "sha256": "314e1dcf0ac7b45df1b9045fab07bfe35f418df20b87d2ac37e1eb5678af0e8b",
+    "lines": 40
+  },
+  "plan": {
+    "interpreter": "claude-code",
+    "draftedAt": "2026-12-04T08:59:27.584Z",
+    "revisions": [
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T08:59:27.652Z",
+        "note": "Staged Nova mining in profile and Kip running in holding the wool \"diamond\"; added the stone block he mines (removed when it breaks); Nova turns to Kip; the give swaps the wool block for the pickaxe; Kip walks to the block before swinging; shots re-cut for 9:16 with faces towards the audience; calm music for comedy."
+      }
+    ],
+    "notes": []
+  },
+  "narrator": {
+    "voice": {
+      "engine": "piper",
+      "model": "voice-libritts",
+      "speaker": 52
+    }
+  },
+  "characters": [
+    {
+      "id": "kip",
+      "name": "Kip",
+      "cast": "cast.kip",
+      "personality": "curious explorer who never reads the instructions",
+      "appearance": {
+        "summary": "Cheerful explorer in an orange hoodie. Classic (4 px) arms, animated face overlay.",
+        "version": 5,
+        "sheetSha256": "ade9881bdd665776f139c694d2f419dbc18a40133bbdfbab10b3adda108b8efb",
+        "turnaround": "cast.kip/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 200
+      },
+      "inventory": ["wool-block"],
+      "relationships": {
+        "nova": "best friend; looks up to her"
+      }
+    },
+    {
+      "id": "nova",
+      "name": "Nova",
+      "cast": "cast.nova",
+      "personality": "practical miner with a dry sense of humour",
+      "appearance": {
+        "summary": "Calm builder in a teal jacket who always carries a pickaxe. Slim (3 px) arms, animated face overlay.",
+        "version": 4,
+        "sheetSha256": "03410a671ad511e44c5a4bcb195724b78271b130fd352d04ba12dd9b337b4d49",
+        "turnaround": "cast.nova/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 92
+      },
+      "inventory": ["pickaxe"],
+      "relationships": {
+        "kip": "best friend; endlessly patient with him"
+      }
+    }
+  ],
+  "items": {
+    "pickaxe": {
+      "name": "pickaxe",
+      "asset": "minecraft.prop.pickaxe"
+    },
+    "wool-block": {
+      "name": "light blue wool block",
+      "asset": "minecraft.prop.wool-block"
+    }
+  },
+  "locations": [
+    {
+      "id": "meadow",
+      "name": "Voxel meadow with cottage",
+      "environment": "minecraft.env.meadow",
+      "description": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The meadow at sunset",
+      "source": {
+        "line": 14,
+        "end": 39
+      },
+      "location": "meadow",
+      "timeOfDay": "sunset",
+      "lighting": "golden_hour",
+      "mood": "comic",
+      "music": {
+        "id": "shared.music.calm-loop",
+        "volume": 0.22
+      },
+      "props": [
+        {
+          "id": "stone",
+          "asset": "minecraft.prop.stone-block",
+          "at": [2.9, -0.6, 0],
+          "removeAt": "s1.sh10.b2"
+        }
+      ],
+      "cast": [
+        {
+          "character": "nova",
+          "at": "mine_spot",
+          "facing": 90,
+          "holding": "pickaxe",
+          "emotion": "thinking"
+        },
+        {
+          "character": "kip",
+          "at": "path_west",
+          "facing": 90,
+          "holding": "wool-block",
+          "emotion": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s1.sh1",
+          "camera": {
+            "size": "wide",
+            "subject": "nova",
+            "world": true,
+            "angle": -20,
+            "elevation": 10,
+            "move": "dolly_in",
+            "amount": 0.12
+          },
+          "notes": "Establish the meadow at sunset and Nova at work.",
+          "beats": [
+            {
+              "id": "s1.sh1.b1",
+              "kind": "action",
+              "description": "Nova mines the stone block by the path.",
+              "source": {
+                "line": 16
+              },
+              "actions": [
+                {
+                  "do": "swing",
+                  "who": "nova",
+                  "verb": "mines"
+                },
+                {
+                  "do": "swing",
+                  "who": "nova",
+                  "verb": "mines",
+                  "at": 1
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.impact",
+                  "at": 0.45,
+                  "volume": 0.5
+                },
+                {
+                  "id": "shared.sfx.impact",
+                  "at": 1.45,
+                  "volume": 0.5
+                }
+              ],
+              "duration": {
+                "estimate": 2
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2
+          }
+        },
+        {
+          "id": "s1.sh2",
+          "camera": {
+            "size": "full",
+            "subject": "kip",
+            "angle": "three_quarter_left",
+            "move": "follow"
+          },
+          "beats": [
+            {
+              "id": "s1.sh2.b1",
+              "kind": "action",
+              "description": "Kip runs to the clearing.",
+              "source": {
+                "line": 16
+              },
+              "actions": [
+                {
+                  "do": "run_to",
+                  "who": "kip",
+                  "verb": "runs",
+                  "to": [0.25, -0.8, 0]
+                }
+              ],
+              "duration": {
+                "estimate": 2.58
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.58
+          }
+        },
+        {
+          "id": "s1.sh3",
+          "camera": {
+            "size": "medium_close",
+            "subject": "kip",
+            "angle": "three_quarter_right"
+          },
+          "beats": [
+            {
+              "id": "s1.sh3.b1",
+              "kind": "dialogue",
+              "character": "kip",
+              "text": "Nova! I found a diamond! A real one!",
+              "source": {
+                "line": 18
+              },
+              "emotion": "happy",
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "kip",
+                  "target": "nova"
+                },
+                {
+                  "do": "cheer",
+                  "who": "kip",
+                  "at": 0.4,
+                  "seconds": 1.6
+                }
+              ],
+              "duration": {
+                "estimate": 3.43
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.43
+          }
+        },
+        {
+          "id": "s1.sh4",
+          "camera": {
+            "size": "medium_close",
+            "subject": "nova",
+            "angle": "three_quarter_left"
+          },
+          "beats": [
+            {
+              "id": "s1.sh4.b1",
+              "kind": "dialogue",
+              "character": "nova",
+              "text": "Kip. That's a light blue wool block.",
+              "source": {
+                "line": 20
+              },
+              "emotion": "thinking",
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "nova",
+                  "target": "kip"
+                }
+              ],
+              "duration": {
+                "estimate": 3.04
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.04
+          }
+        },
+        {
+          "id": "s1.sh5",
+          "camera": {
+            "size": "full",
+            "subject": ["kip", "nova"],
+            "world": true,
+            "angle": 0,
+            "elevation": 6
+          },
+          "notes": "Two-shot for the pause.",
+          "beats": [
+            {
+              "id": "s1.sh5.b1",
+              "kind": "action",
+              "description": "Kip looks confused.",
+              "source": {
+                "line": 22
+              },
+              "actions": [
+                {
+                  "do": "emote",
+                  "who": "kip",
+                  "emotion": "thinking",
+                  "verb": "confused"
+                },
+                {
+                  "do": "think",
+                  "who": "kip",
+                  "seconds": 1.6
+                }
+              ],
+              "duration": {
+                "estimate": 1.6
+              }
+            },
+            {
+              "id": "s1.sh5.b2",
+              "kind": "action",
+              "description": "He turns to Nova.",
+              "source": {
+                "line": 22
+              },
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "kip",
+                  "verb": "turns",
+                  "target": "nova"
+                }
+              ],
+              "duration": {
+                "estimate": 0.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.4
+          }
+        },
+        {
+          "id": "s1.sh6",
+          "camera": {
+            "size": "closeup",
+            "subject": "kip",
+            "angle": "three_quarter_right"
+          },
+          "beats": [
+            {
+              "id": "s1.sh6.b1",
+              "kind": "dialogue",
+              "character": "kip",
+              "text": "It's a very shiny wool block.",
+              "source": {
+                "line": 24
+              },
+              "emotion": "smug",
+              "duration": {
+                "estimate": 2.66
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.66
+          }
+        },
+        {
+          "id": "s1.sh7",
+          "camera": {
+            "size": "closeup",
+            "subject": "nova",
+            "angle": "three_quarter_left"
+          },
+          "beats": [
+            {
+              "id": "s1.sh7.b1",
+              "kind": "dialogue",
+              "character": "nova",
+              "text": "Fine. Hold this. Let me show you a real one.",
+              "source": {
+                "line": 27
+              },
+              "emotion": "neutral",
+              "duration": {
+                "estimate": 4.2
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 4.2
+          }
+        },
+        {
+          "id": "s1.sh8",
+          "camera": {
+            "size": "full",
+            "subject": ["kip", "nova"],
+            "world": true,
+            "angle": 0,
+            "elevation": 6
+          },
+          "beats": [
+            {
+              "id": "s1.sh8.b1",
+              "kind": "action",
+              "description": "Nova gives the pickaxe to Kip.",
+              "source": {
+                "line": 29
+              },
+              "actions": [
+                {
+                  "do": "give",
+                  "who": "nova",
+                  "verb": "gives",
+                  "target": "kip",
+                  "item": "pickaxe"
+                },
+                {
+                  "do": "drop",
+                  "who": "kip",
+                  "item": "wool-block",
+                  "at": 0.9
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.pop",
+                  "at": 0.9
+                }
+              ],
+              "duration": {
+                "estimate": 1.5
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.5
+          }
+        },
+        {
+          "id": "s1.sh9",
+          "camera": {
+            "size": "medium_close",
+            "subject": "kip",
+            "angle": "three_quarter_right"
+          },
+          "beats": [
+            {
+              "id": "s1.sh9.b1",
+              "kind": "dialogue",
+              "character": "kip",
+              "text": "My first pickaxe!",
+              "source": {
+                "line": 31
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 1.5
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.5
+          }
+        },
+        {
+          "id": "s1.sh10",
+          "camera": {
+            "size": "full",
+            "subject": ["kip", "stone"],
+            "world": true,
+            "angle": -15,
+            "elevation": 8
+          },
+          "notes": "The block in frame before Kip reaches it.",
+          "beats": [
+            {
+              "id": "s1.sh10.b1",
+              "kind": "action",
+              "description": "Kip swings at the block.",
+              "source": {
+                "line": 33
+              },
+              "actions": [
+                {
+                  "do": "walk_to",
+                  "who": "kip",
+                  "to": [2.1, -1.45, 0]
+                },
+                {
+                  "do": "turn_to",
+                  "who": "kip",
+                  "target": "stone"
+                },
+                {
+                  "do": "swing",
+                  "who": "kip",
+                  "verb": "swings"
+                }
+              ],
+              "sfx": [],
+              "duration": {
+                "estimate": 2.8
+              }
+            },
+            {
+              "id": "s1.sh10.b2",
+              "kind": "action",
+              "description": "The block breaks.",
+              "source": {
+                "line": 33
+              },
+              "sfx": [
+                {
+                  "id": "shared.sfx.block-break",
+                  "at": 0
+                }
+              ],
+              "vfx": [
+                {
+                  "id": "shared.vfx.block_break",
+                  "on": [2.9, -0.6, 0.5],
+                  "at": 0
+                }
+              ],
+              "highlight": "Kip mines his first block",
+              "duration": {
+                "estimate": 0.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.6
+          }
+        },
+        {
+          "id": "s1.sh11",
+          "camera": {
+            "size": "closeup",
+            "subject": "nova",
+            "angle": "three_quarter_left"
+          },
+          "beats": [
+            {
+              "id": "s1.sh11.b1",
+              "kind": "dialogue",
+              "character": "nova",
+              "text": "Huh. You actually did it.",
+              "source": {
+                "line": 35
+              },
+              "emotion": "surprised",
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "nova",
+                  "target": "kip"
+                }
+              ],
+              "duration": {
+                "estimate": 2.27
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.27
+          }
+        },
+        {
+          "id": "s1.sh12",
+          "camera": {
+            "size": "wide",
+            "subject": ["kip", "nova"],
+            "world": true,
+            "angle": 0,
+            "elevation": 12,
+            "move": "crane_up",
+            "amount": 1.5
+          },
+          "beats": [
+            {
+              "id": "s1.sh12.b1",
+              "kind": "action",
+              "description": "Kip cheers.",
+              "source": {
+                "line": 37
+              },
+              "actions": [
+                {
+                  "do": "cheer",
+                  "who": "kip",
+                  "verb": "cheers",
+                  "seconds": 2.4
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.chime",
+                  "at": 0.2
+                }
+              ],
+              "duration": {
+                "estimate": 2.4
+              }
+            },
+            {
+              "id": "s1.sh12.b2",
+              "kind": "narration",
+              "text": "And that is how Kip became a miner. Mostly.",
+              "source": {
+                "line": 39
+              },
+              "duration": {
+                "estimate": 3.81
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 6.21
+          }
+        }
+      ],
+      "continuity": {
+        "events": [
+          "Kip mistook a light blue wool block for a diamond",
+          "Nova gave Kip her pickaxe",
+          "Kip mined his first block"
+        ],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 35.39
+      },
+      "atmosphere": "Warm low sun, long shadows, a quiet evening"
+    }
+  ],
+  "cuts": [],
+  "shorts": [
+    {
+      "id": "short-1",
+      "title": "The meadow at sunset",
+      "from": "s1.sh1.b1",
+      "to": "s1.sh10.b2",
+      "reason": "swing+swing, sound hit, run_to, exclamation, cheer",
+      "hook": "Nova! I found a diamond! A real one!",
+      "score": 8.34,
+      "seconds": 26.9
+    }
+  ],
+  "estimates": {
+    "seconds": 35.39,
+    "words": 48
+  }
+}

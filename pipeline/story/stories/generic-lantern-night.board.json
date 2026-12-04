@@ -1,0 +1,479 @@
+{
+  "schema": "screenflow.storyboard",
+  "version": 1,
+  "id": "lantern-night",
+  "title": "Lantern Night",
+  "logline": "Mira brings a lantern out to the backyard at dusk, and the two friends climb the lookout to watch the fireflies.",
+  "game": "generic",
+  "format": "episode",
+  "aspect": "16:9",
+  "source": {
+    "path": "pipeline/story/stories/generic-lantern-night.md",
+    "sha256": "08af31ab03725fb0fdde4f634e1dcd10e457f0e818a108ba2a6efd16c643ce21",
+    "lines": 39
+  },
+  "plan": {
+    "interpreter": "claude-code",
+    "draftedAt": "2026-12-04T10:38:47.846Z",
+    "revisions": [
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T10:39:34.661Z",
+        "note": "Mira starts inside the cabin with the lantern, opens the door from inside and walks out to Sam on the bench; Sam stands and takes the lantern. At night Mira climbs the lookout ladder; a first-person shot from the top finds Sam waving below; a reveal pulls back as Sam cheers. Dusk into night with fireflies and light fog; the lamp posts light the yard."
+      }
+    ],
+    "notes": []
+  },
+  "characters": [
+    {
+      "id": "mira",
+      "name": "Mira",
+      "cast": "cast.mira",
+      "personality": "bold, playful, always first up the ladder",
+      "appearance": {
+        "summary": "Energetic explorer in a teal jacket and dark trousers. Procedural figure on the canonical skeleton, long hair, animated face.",
+        "version": 1,
+        "sheetSha256": "bfb713e4e4bb9d5e3373c4d7bf414262cde970559fb6fef67dd3a5c6f4eaee27",
+        "turnaround": "cast.mira/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 33
+      },
+      "inventory": ["lantern"]
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "cast": "cast.sam",
+      "personality": "relaxed, curious, easily impressed",
+      "appearance": {
+        "summary": "Easy-going teenager in a mustard hoodie and jeans. Procedural figure on the canonical skeleton, short hair, animated face.",
+        "version": 1,
+        "sheetSha256": "9a76d238489bd10c2a6dd7158a0129ca09f12f2b01e0eae0011224e5f1a15a07",
+        "turnaround": "cast.sam/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 180
+      },
+      "inventory": []
+    }
+  ],
+  "items": {
+    "lantern": {
+      "name": "lantern",
+      "asset": "fantasy.prop.lantern"
+    }
+  },
+  "locations": [
+    {
+      "id": "backyard",
+      "name": "Backyard with cabin",
+      "environment": "generic.env.backyard",
+      "description": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The backyard at dusk",
+      "source": {
+        "line": 12,
+        "end": 25
+      },
+      "location": "backyard",
+      "timeOfDay": "sunset",
+      "lighting": "golden_hour",
+      "mood": "calm",
+      "music": {
+        "id": "shared.music.calm-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "sam",
+          "at": "west_lawn",
+          "facing": 30,
+          "emotion": "neutral"
+        },
+        {
+          "character": "mira",
+          "at": [5, 4.75, 0],
+          "facing": 0,
+          "holding": "lantern",
+          "emotion": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s1.sh1",
+          "camera": {
+            "preset": "establishing",
+            "size": "extreme_wide",
+            "subject": ["sam", "mira"],
+            "angle": 0,
+            "elevation": 18
+          },
+          "beats": [
+            {
+              "id": "s1.sh1.b1",
+              "kind": "action",
+              "description": "Sam sits on the bench. Mira opens the cabin door.",
+              "source": {
+                "line": 15
+              },
+              "actions": [
+                {
+                  "do": "sit",
+                  "who": "sam",
+                  "verb": "sits",
+                  "to": "bench"
+                },
+                {
+                  "do": "open_door",
+                  "who": "mira",
+                  "verb": "opens",
+                  "target": "cabin_door",
+                  "at": 0.6
+                }
+              ],
+              "duration": {
+                "estimate": 3.44
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.44
+          }
+        },
+        {
+          "id": "s1.sh2",
+          "camera": {
+            "preset": "tracking",
+            "size": "full",
+            "subject": "mira"
+          },
+          "beats": [
+            {
+              "id": "s1.sh2.b1",
+              "kind": "action",
+              "description": "Mira walks to the yard.",
+              "source": {
+                "line": 18
+              },
+              "actions": [
+                {
+                  "do": "walk_to",
+                  "who": "mira",
+                  "verb": "walks",
+                  "to": [5, 2.7, 0]
+                },
+                {
+                  "do": "walk_to",
+                  "who": "mira",
+                  "verb": "walks",
+                  "to": [-1.7, 1.75, 0]
+                }
+              ],
+              "duration": {
+                "estimate": 6.3
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 6.3
+          }
+        },
+        {
+          "id": "s1.sh3",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_right"
+          },
+          "beats": [
+            {
+              "id": "s1.sh3.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Sam! The fireflies are out!",
+              "source": {
+                "line": 20
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 2.27
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.27
+          }
+        },
+        {
+          "id": "s1.sh4",
+          "camera": {
+            "preset": "over_shoulder",
+            "size": "medium_close",
+            "subject": "sam",
+            "over": "mira"
+          },
+          "beats": [
+            {
+              "id": "s1.sh4.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Whoa. There are hundreds of them.",
+              "source": {
+                "line": 23
+              },
+              "emotion": "surprised",
+              "duration": {
+                "estimate": 2.66
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.66
+          }
+        },
+        {
+          "id": "s1.sh5",
+          "camera": {
+            "size": "medium",
+            "subject": ["sam", "mira"],
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s1.sh5.b1",
+              "kind": "action",
+              "description": "Sam stands up.",
+              "source": {
+                "line": 25
+              },
+              "actions": [
+                {
+                  "do": "stand_up",
+                  "who": "sam",
+                  "verb": "stands up"
+                }
+              ],
+              "duration": {
+                "estimate": 1
+              }
+            },
+            {
+              "id": "s1.sh5.b2",
+              "kind": "action",
+              "description": "Mira gives the lantern to Sam.",
+              "source": {
+                "line": 25
+              },
+              "actions": [
+                {
+                  "do": "give",
+                  "who": "mira",
+                  "verb": "gives",
+                  "target": "sam",
+                  "item": "lantern"
+                }
+              ],
+              "duration": {
+                "estimate": 1.5
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.5
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 17.17
+      },
+      "world": {
+        "hour": 19.3,
+        "hourEnd": 20,
+        "fog": 0.01,
+        "weather": "fireflies"
+      }
+    },
+    {
+      "id": "s2",
+      "title": "The lookout at night",
+      "source": {
+        "line": 27,
+        "end": 38
+      },
+      "location": "backyard",
+      "timeOfDay": "night",
+      "lighting": "night",
+      "mood": "calm",
+      "music": {
+        "id": "shared.music.adventure-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "mira",
+          "at": [-1.7, 1.75, 0],
+          "facing": 200
+        },
+        {
+          "character": "sam",
+          "at": [-0.5, 0.4, 0],
+          "facing": 40,
+          "holding": "lantern",
+          "emotion": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s2.sh1",
+          "camera": {
+            "preset": "third_person",
+            "size": "full",
+            "subject": "mira"
+          },
+          "beats": [
+            {
+              "id": "s2.sh1.b1",
+              "kind": "action",
+              "description": "Mira runs to the ladder and climbs the ladder.",
+              "source": {
+                "line": 30
+              },
+              "actions": [
+                {
+                  "do": "run_to",
+                  "who": "mira",
+                  "verb": "runs",
+                  "to": "ladder"
+                },
+                {
+                  "do": "climb",
+                  "who": "mira",
+                  "verb": "climbs",
+                  "to": "ladder"
+                },
+                {
+                  "do": "look_at",
+                  "who": "sam",
+                  "verb": "watches",
+                  "target": "mira",
+                  "at": 1
+                }
+              ],
+              "duration": {
+                "estimate": 5.04
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 5.04
+          }
+        },
+        {
+          "id": "s2.sh2",
+          "camera": {
+            "preset": "first_person",
+            "size": "medium",
+            "subject": "mira"
+          },
+          "beats": [
+            {
+              "id": "s2.sh2.b1",
+              "kind": "action",
+              "description": "Mira looks at Sam. Sam waves.",
+              "source": {
+                "line": 33
+              },
+              "actions": [
+                {
+                  "do": "look_at",
+                  "who": "mira",
+                  "verb": "looks",
+                  "target": "sam"
+                },
+                {
+                  "do": "wave",
+                  "who": "sam",
+                  "verb": "waves",
+                  "target": "mira",
+                  "at": 0.4
+                }
+              ],
+              "duration": {
+                "estimate": 2.4
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.4
+          }
+        },
+        {
+          "id": "s2.sh3",
+          "camera": {
+            "preset": "reveal",
+            "size": "wide",
+            "subject": "sam"
+          },
+          "beats": [
+            {
+              "id": "s2.sh3.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Best night ever!",
+              "source": {
+                "line": 38
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 2
+              },
+              "actions": [
+                {
+                  "do": "cheer",
+                  "who": "sam",
+                  "verb": "cheers"
+                }
+              ]
+            }
+          ],
+          "duration": {
+            "estimate": 2
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 9.44
+      },
+      "world": {
+        "hour": 20,
+        "hourEnd": 21,
+        "fog": 0.015,
+        "weather": "fireflies"
+      }
+    }
+  ],
+  "cuts": [],
+  "estimates": {
+    "seconds": 26.61,
+    "words": 14
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "vega",
+  "game": "tactical",
+  "name": "Vega",
+  "description": "Squad lead: olive gear, helmet with an orange stripe, backpack, rifle.",
+  "look": "vega",
+  "props": {},
+  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 120 },
+  "personality": "Calm under pressure, short sentences, dry jokes.",
+  "tags": ["hero"]
+}

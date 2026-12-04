@@ -17,7 +17,18 @@
     "test": "turbo run test",
     "check": "turbo run typecheck lint test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "story:tools": "powershell -ExecutionPolicy Bypass -File scripts/install-story-tools.ps1",
+    "story:smoke": "node pipeline/story/smoke_test.mjs",
+    "story:setup": "powershell -ExecutionPolicy Bypass -File scripts/setup-story-env.ps1",
+    "story:doctor": "node pipeline/story/doctor.mjs",
+    "story:hardware": "node pipeline/story/hardware.mjs",
+    "story:demo": "node pipeline/story/demo.mjs",
+    "story:test": "node --test pipeline/story/story.test.mjs pipeline/story/library/library.test.mjs pipeline/story/storyboard/storyboard.test.mjs",
+    "story:pytest": "node pipeline/story/pytest.mjs",
+    "story:assets": "node pipeline/story/assets.mjs",
+    "story:showcase": "node pipeline/story/showcase.mjs",
+    "story:board": "node pipeline/story/board.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

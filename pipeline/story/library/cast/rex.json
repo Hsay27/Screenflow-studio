@@ -1,0 +1,12 @@
+{
+  "id": "rex",
+  "game": "roblox",
+  "name": "Rex",
+  "description": "Energetic obby runner: red cap, blue shirt with a white badge, long sleeves. R15.",
+  "rig": "r15",
+  "look": "rex",
+  "props": {},
+  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 310 },
+  "personality": "Competitive, loud, celebrates every jump.",
+  "tags": ["hero"]
+}

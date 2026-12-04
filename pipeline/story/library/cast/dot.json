@@ -1,0 +1,10 @@
+{
+  "id": "dot",
+  "game": "generic",
+  "name": "Dot",
+  "description": "Neutral mannequin on the canonical skeleton, with a face. Used to preview clips and block out scenes.",
+  "source": { "procedural": "mannequin" },
+  "props": {},
+  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 1 },
+  "tags": ["utility"]
+}

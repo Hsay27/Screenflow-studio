@@ -1,0 +1,612 @@
+{
+  "schema": "screenflow.storyboard",
+  "version": 1,
+  "id": "obby-showdown",
+  "title": "Obby Showdown",
+  "logline": "Rex wants a speed record. Pip wants him to read the rules.",
+  "game": "roblox",
+  "format": "short",
+  "aspect": "9:16",
+  "source": {
+    "path": "pipeline/story/stories/roblox-obby-showdown.md",
+    "sha256": "1b115a14339307c1dd29e7a4a5e9d23fa68c87a241786da4613de0094a2413c0",
+    "lines": 31
+  },
+  "plan": {
+    "interpreter": "claude-code",
+    "draftedAt": "2026-12-04T08:57:18.527Z",
+    "revisions": [
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T09:02:28.937Z",
+        "note": "Merged Rex running in and Pip waving into one beat; Rex faces Pip to answer; three jumps in one follow take with landing sounds (the jump whoosh is automatic); the unsupported \"victory dance\" played as a cheer facing camera; Pip points at the skipped platform; the late [MUSIC: tense] cue honoured by making the last line its own scene with the tension loop. Opening wide at -60° so Pip does not cover Rex."
+      }
+    ],
+    "notes": []
+  },
+  "narrator": {
+    "voice": {
+      "engine": "piper",
+      "model": "voice-libritts",
+      "speaker": 52
+    }
+  },
+  "characters": [
+    {
+      "id": "pip",
+      "name": "Pip",
+      "cast": "cast.pip",
+      "personality": "Helpful, patient, explains the rules of each game.",
+      "appearance": {
+        "summary": "Friendly guide with a white bob and a yellow backpack, short sleeves. Classic R6.",
+        "version": 2,
+        "sheetSha256": "f4ae6999ab9861d50b0084f7266250160d0e485b5551182c59202a6111848be4",
+        "turnaround": "cast.pip/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 45
+      },
+      "inventory": [],
+      "relationships": {
+        "rex": "friend; the one who reads the rules"
+      }
+    },
+    {
+      "id": "rex",
+      "name": "Rex",
+      "cast": "cast.rex",
+      "personality": "Competitive, loud, celebrates every jump.",
+      "appearance": {
+        "summary": "Energetic obby runner: red cap, blue shirt with a white badge, long sleeves. R15.",
+        "version": 2,
+        "sheetSha256": "64a8aed360d74f3faa616545152a8be25cbd80d96e5a1f5d0b5ae2aecc3fcaf0",
+        "turnaround": "cast.rex/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 310
+      },
+      "inventory": [],
+      "relationships": {
+        "pip": "friend; ignores his advice"
+      }
+    }
+  ],
+  "items": {},
+  "locations": [
+    {
+      "id": "obby",
+      "name": "Obby park with house",
+      "environment": "roblox.env.obby-park",
+      "description": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The obby park, afternoon",
+      "source": {
+        "line": 9,
+        "end": 28
+      },
+      "location": "obby",
+      "timeOfDay": "day",
+      "lighting": "day",
+      "mood": "adventurous",
+      "music": {
+        "id": "shared.music.adventure-loop",
+        "volume": 0.22
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "rex",
+          "at": "spawn",
+          "facing": 90,
+          "emotion": "happy"
+        },
+        {
+          "character": "pip",
+          "at": "side_lawn",
+          "facing": "rex",
+          "emotion": "neutral"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s1.sh1",
+          "camera": {
+            "size": "wide",
+            "subject": ["rex", "pip"],
+            "world": true,
+            "angle": -60,
+            "elevation": 12,
+            "move": "dolly_in",
+            "amount": 0.12
+          },
+          "beats": [
+            {
+              "id": "s1.sh1.b1",
+              "kind": "action",
+              "description": "Rex runs to the starting line. Pip waves from the lawn.",
+              "source": {
+                "line": 9
+              },
+              "actions": [
+                {
+                  "do": "run_to",
+                  "who": "rex",
+                  "verb": "runs",
+                  "to": "obby_start"
+                },
+                {
+                  "do": "wave",
+                  "who": "pip",
+                  "verb": "waves",
+                  "at": 0.2
+                }
+              ],
+              "duration": {
+                "estimate": 2.2
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.2
+          }
+        },
+        {
+          "id": "s1.sh2",
+          "camera": {
+            "size": "medium_close",
+            "subject": "pip",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s1.sh2.b1",
+              "kind": "dialogue",
+              "character": "pip",
+              "text": "Rex, wait! The rules say no skipping platforms!",
+              "source": {
+                "line": 11
+              },
+              "emotion": "scared",
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "pip",
+                  "target": "rex"
+                }
+              ],
+              "duration": {
+                "estimate": 3.43
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.43
+          }
+        },
+        {
+          "id": "s1.sh3",
+          "camera": {
+            "size": "medium_close",
+            "subject": "rex",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s1.sh3.b1",
+              "kind": "dialogue",
+              "character": "rex",
+              "text": "Rules are for slow people. Watch this!",
+              "source": {
+                "line": 13
+              },
+              "emotion": "smug",
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "rex",
+                  "target": "pip"
+                },
+                {
+                  "do": "point",
+                  "who": "rex",
+                  "target": "platform_1",
+                  "at": 1.2
+                }
+              ],
+              "duration": {
+                "estimate": 3.04
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.04
+          }
+        },
+        {
+          "id": "s1.sh4",
+          "camera": {
+            "size": "full",
+            "subject": "rex",
+            "angle": -80,
+            "elevation": 8,
+            "move": "follow"
+          },
+          "notes": "One take for the three jumps, side on.",
+          "beats": [
+            {
+              "id": "s1.sh4.b1",
+              "kind": "action",
+              "description": "Rex jumps onto the first platform.",
+              "source": {
+                "line": 15
+              },
+              "actions": [
+                {
+                  "do": "jump",
+                  "who": "rex",
+                  "verb": "jumps",
+                  "to": "platform_1"
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.block-place",
+                  "at": 0.85,
+                  "volume": 0.6
+                }
+              ],
+              "duration": {
+                "estimate": 1.25
+              }
+            },
+            {
+              "id": "s1.sh4.b2",
+              "kind": "action",
+              "description": "Rex jumps onto the second platform.",
+              "source": {
+                "line": 16
+              },
+              "actions": [
+                {
+                  "do": "jump",
+                  "who": "rex",
+                  "verb": "jumps",
+                  "to": "platform_2"
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.block-place",
+                  "at": 0.85,
+                  "volume": 0.6
+                }
+              ],
+              "duration": {
+                "estimate": 1.25
+              }
+            },
+            {
+              "id": "s1.sh4.b3",
+              "kind": "action",
+              "description": "Rex jumps onto the third platform.",
+              "source": {
+                "line": 17
+              },
+              "actions": [
+                {
+                  "do": "jump",
+                  "who": "rex",
+                  "verb": "jumps",
+                  "to": "platform_3"
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.block-place",
+                  "at": 0.85,
+                  "volume": 0.6
+                },
+                {
+                  "id": "shared.sfx.chime",
+                  "at": 0.9
+                }
+              ],
+              "vfx": [
+                {
+                  "id": "shared.vfx.sparkles",
+                  "on": "platform_3",
+                  "at": 0.8,
+                  "seconds": 2.5
+                }
+              ],
+              "highlight": "three jumps in a row",
+              "duration": {
+                "estimate": 1.25
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.75
+          }
+        },
+        {
+          "id": "s1.sh5",
+          "camera": {
+            "size": "closeup",
+            "subject": "pip",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s1.sh5.b1",
+              "kind": "dialogue",
+              "character": "pip",
+              "text": "Okay... that was actually fast.",
+              "source": {
+                "line": 19
+              },
+              "emotion": "surprised",
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "pip",
+                  "target": "rex"
+                }
+              ],
+              "duration": {
+                "estimate": 2.27
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.27
+          }
+        },
+        {
+          "id": "s1.sh6",
+          "camera": {
+            "size": "full",
+            "subject": "rex",
+            "world": true,
+            "angle": 0,
+            "elevation": -8
+          },
+          "notes": "Low angle: the champion (for now).",
+          "beats": [
+            {
+              "id": "s1.sh6.b1",
+              "kind": "action",
+              "description": "Rex does a victory dance on the platform.",
+              "source": {
+                "line": 21
+              },
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "rex",
+                  "target": "camera"
+                },
+                {
+                  "do": "cheer",
+                  "who": "rex",
+                  "verb": "does a victory dance",
+                  "seconds": 2.6,
+                  "emotion": "happy"
+                }
+              ],
+              "duration": {
+                "estimate": 3
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3
+          }
+        },
+        {
+          "id": "s1.sh7",
+          "camera": {
+            "size": "medium_close",
+            "subject": "rex",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s1.sh7.b1",
+              "kind": "dialogue",
+              "character": "rex",
+              "text": "New record! Put it on the leaderboard!",
+              "source": {
+                "line": 23
+              },
+              "emotion": "happy",
+              "actions": [
+                {
+                  "do": "cheer",
+                  "who": "rex",
+                  "seconds": 1.4
+                }
+              ],
+              "duration": {
+                "estimate": 3.04
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.04
+          }
+        },
+        {
+          "id": "s1.sh8",
+          "camera": {
+            "size": "medium",
+            "subject": "pip",
+            "angle": "three_quarter_left"
+          },
+          "beats": [
+            {
+              "id": "s1.sh8.b1",
+              "kind": "dialogue",
+              "character": "pip",
+              "text": "You skipped the last platform.",
+              "source": {
+                "line": 25
+              },
+              "emotion": "smug",
+              "actions": [
+                {
+                  "do": "point",
+                  "who": "pip",
+                  "target": "platform_4"
+                }
+              ],
+              "duration": {
+                "estimate": 2.27
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.27
+          }
+        },
+        {
+          "id": "s1.sh9",
+          "camera": {
+            "size": "closeup",
+            "subject": "rex",
+            "angle": "front",
+            "move": "dolly_in",
+            "amount": 0.2
+          },
+          "beats": [
+            {
+              "id": "s1.sh9.b1",
+              "kind": "dialogue",
+              "character": "rex",
+              "text": "...I what?",
+              "source": {
+                "line": 27
+              },
+              "emotion": "scared",
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "rex",
+                  "target": "platform_4"
+                }
+              ],
+              "duration": {
+                "estimate": 1.12
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.12
+          }
+        }
+      ],
+      "continuity": {
+        "events": ["Rex jumped three platforms in a row and claimed a record"],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 24.12
+      },
+      "atmosphere": "Bright baseplate sun, primary-coloured platforms"
+    },
+    {
+      "id": "s2",
+      "title": "The verdict",
+      "source": {
+        "line": 29,
+        "end": 30
+      },
+      "location": "obby",
+      "timeOfDay": "day",
+      "lighting": "day",
+      "atmosphere": "Same park, suddenly very quiet",
+      "mood": "tense",
+      "music": {
+        "id": "shared.music.tension-loop",
+        "volume": 0.3
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "rex",
+          "at": "platform_3",
+          "facing": "platform_4",
+          "emotion": "scared"
+        },
+        {
+          "character": "pip",
+          "at": "side_lawn",
+          "facing": "rex",
+          "emotion": "smug"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s2.sh1",
+          "camera": {
+            "size": "wide",
+            "subject": "rex",
+            "world": true,
+            "angle": 10,
+            "elevation": 20,
+            "move": "dolly_out",
+            "amount": 0.25
+          },
+          "beats": [
+            {
+              "id": "s2.sh1.b1",
+              "kind": "narration",
+              "text": "The leaderboard did not accept it.",
+              "source": {
+                "line": 30
+              },
+              "duration": {
+                "estimate": 2.66
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.66
+          }
+        }
+      ],
+      "continuity": {
+        "events": ["The leaderboard rejected the run: Rex skipped the last platform"],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 2.66
+      }
+    }
+  ],
+  "cuts": [],
+  "shorts": [
+    {
+      "id": "short-1",
+      "title": "The obby park, afternoon → The verdict",
+      "from": "s1.sh4.b3",
+      "to": "s2.sh1.b1",
+      "reason": "marked: three jumps in a row, jump, visual effect, sound hit, surprised reaction",
+      "hook": "Okay... that was actually fast.",
+      "score": 8.89,
+      "seconds": 15.6
+    }
+  ],
+  "estimates": {
+    "seconds": 26.78,
+    "words": 40
+  }
+}

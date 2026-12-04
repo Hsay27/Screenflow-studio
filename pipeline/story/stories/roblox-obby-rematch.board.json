@@ -1,0 +1,612 @@
+{
+  "schema": "screenflow.storyboard",
+  "version": 1,
+  "id": "obby-rematch",
+  "title": "Obby Rematch",
+  "logline": "Rex is sure he can clear the obby in one go. The second platform disagrees.",
+  "game": "roblox",
+  "format": "episode",
+  "aspect": "16:9",
+  "source": {
+    "path": "pipeline/story/stories/roblox-obby-rematch.md",
+    "sha256": "97adee830362e155c41274bb3bd59156894993317df4ea1b79519ba816a4488e",
+    "lines": 46
+  },
+  "plan": {
+    "interpreter": "claude-code",
+    "draftedAt": "2026-12-04T10:38:47.972Z",
+    "revisions": [
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T10:39:34.663Z",
+        "note": "Pip watches from the lawn; Rex runs and jumps the first two platforms, wobbles and falls onto the lawn; close-ups for the warning and the complaint. In the rain Pip sits on the bench, Rex challenges him over his shoulder, Pip stands, Rex lands a playful punch that knocks Pip down, Pip gets up laughing on an orbit."
+      }
+    ],
+    "notes": []
+  },
+  "characters": [
+    {
+      "id": "pip",
+      "name": "Pip",
+      "cast": "cast.pip",
+      "personality": "helpful, patient, explains the rules of each game",
+      "appearance": {
+        "summary": "Friendly guide with a white bob and a yellow backpack, short sleeves. Classic R6.",
+        "version": 2,
+        "sheetSha256": "f4ae6999ab9861d50b0084f7266250160d0e485b5551182c59202a6111848be4",
+        "turnaround": "cast.pip/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 45
+      },
+      "inventory": []
+    },
+    {
+      "id": "rex",
+      "name": "Rex",
+      "cast": "cast.rex",
+      "personality": "competitive, loud, celebrates every jump",
+      "appearance": {
+        "summary": "Energetic obby runner: red cap, blue shirt with a white badge, long sleeves. R15.",
+        "version": 2,
+        "sheetSha256": "64a8aed360d74f3faa616545152a8be25cbd80d96e5a1f5d0b5ae2aecc3fcaf0",
+        "turnaround": "cast.rex/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 310
+      },
+      "inventory": []
+    }
+  ],
+  "items": {},
+  "locations": [
+    {
+      "id": "obby",
+      "name": "Obby park with house",
+      "environment": "roblox.env.obby-park",
+      "description": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The obby",
+      "source": {
+        "line": 12,
+        "end": 27
+      },
+      "location": "obby",
+      "timeOfDay": "day",
+      "lighting": "day",
+      "mood": "playful",
+      "music": {
+        "id": "shared.music.adventure-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "rex",
+          "at": "spawn",
+          "facing": 90,
+          "emotion": "happy"
+        },
+        {
+          "character": "pip",
+          "at": [-3, -1.15, 0],
+          "facing": 70,
+          "emotion": "neutral"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s1.sh1",
+          "camera": {
+            "preset": "establishing",
+            "size": "extreme_wide",
+            "subject": "rex",
+            "angle": 20
+          },
+          "beats": [
+            {
+              "id": "s1.sh1.b1",
+              "kind": "action",
+              "description": "Rex runs to the obby start.",
+              "source": {
+                "line": 15
+              },
+              "actions": [
+                {
+                  "do": "run_to",
+                  "who": "rex",
+                  "verb": "runs",
+                  "to": "obby_start"
+                }
+              ],
+              "duration": {
+                "estimate": 0.8
+              }
+            },
+            {
+              "id": "s1.sh1.b2",
+              "kind": "action",
+              "description": "Rex jumps to the first platform.",
+              "source": {
+                "line": 15
+              },
+              "actions": [
+                {
+                  "do": "jump",
+                  "who": "rex",
+                  "verb": "jumps",
+                  "to": "platform_1"
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.whoosh",
+                  "at": 0
+                }
+              ],
+              "duration": {
+                "estimate": 1.25
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.05
+          }
+        },
+        {
+          "id": "s1.sh2",
+          "camera": {
+            "preset": "action",
+            "size": "full",
+            "subject": "rex"
+          },
+          "beats": [
+            {
+              "id": "s1.sh2.b1",
+              "kind": "action",
+              "description": "Rex jumps to the second platform.",
+              "source": {
+                "line": 18
+              },
+              "actions": [
+                {
+                  "do": "jump",
+                  "who": "rex",
+                  "verb": "jumps",
+                  "to": "platform_2"
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.whoosh",
+                  "at": 0
+                }
+              ],
+              "duration": {
+                "estimate": 1.25
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.25
+          }
+        },
+        {
+          "id": "s1.sh3",
+          "camera": {
+            "preset": "closeup",
+            "size": "closeup",
+            "subject": "pip",
+            "angle": "three_quarter_right"
+          },
+          "beats": [
+            {
+              "id": "s1.sh3.b1",
+              "kind": "dialogue",
+              "character": "pip",
+              "text": "Careful, Rex!",
+              "source": {
+                "line": 20
+              },
+              "emotion": "scared",
+              "duration": {
+                "estimate": 1.12
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.12
+          }
+        },
+        {
+          "id": "s1.sh4",
+          "camera": {
+            "size": "wide",
+            "subject": "rex",
+            "angle": "three_quarter_left",
+            "move": "follow"
+          },
+          "beats": [
+            {
+              "id": "s1.sh4.b1",
+              "kind": "action",
+              "description": "Rex falls to the lawn.",
+              "source": {
+                "line": 22
+              },
+              "actions": [
+                {
+                  "do": "fall",
+                  "who": "rex",
+                  "verb": "falls",
+                  "to": [0.15, -1.15, 0]
+                }
+              ],
+              "duration": {
+                "estimate": 1.17
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.17
+          }
+        },
+        {
+          "id": "s1.sh5",
+          "camera": {
+            "preset": "closeup",
+            "size": "closeup",
+            "subject": "rex",
+            "angle": "three_quarter_left"
+          },
+          "beats": [
+            {
+              "id": "s1.sh5.b1",
+              "kind": "dialogue",
+              "character": "rex",
+              "text": "That platform moved!",
+              "source": {
+                "line": 25
+              },
+              "emotion": "angry",
+              "duration": {
+                "estimate": 1.5
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.5
+          }
+        },
+        {
+          "id": "s1.sh6",
+          "camera": {
+            "size": "medium",
+            "subject": "pip",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s1.sh6.b1",
+              "kind": "action",
+              "description": "Pip shrugs.",
+              "source": {
+                "line": 27
+              },
+              "actions": [
+                {
+                  "do": "shrug",
+                  "who": "pip",
+                  "verb": "shrugs"
+                }
+              ],
+              "duration": {
+                "estimate": 1.35
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.35
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 8.44
+      },
+      "world": {
+        "hour": 14,
+        "fog": 0.004
+      }
+    },
+    {
+      "id": "s2",
+      "title": "Rematch in the rain",
+      "source": {
+        "line": 29,
+        "end": 45
+      },
+      "location": "obby",
+      "timeOfDay": "overcast",
+      "lighting": "overcast",
+      "mood": "playful",
+      "music": {
+        "id": "shared.music.calm-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "pip",
+          "at": [-2.9, -3.7, 0],
+          "facing": 90
+        },
+        {
+          "character": "rex",
+          "at": [1.5, -4.6, 0],
+          "facing": -60,
+          "emotion": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s2.sh1",
+          "camera": {
+            "preset": "tracking",
+            "size": "full",
+            "subject": "pip"
+          },
+          "beats": [
+            {
+              "id": "s2.sh1.b1",
+              "kind": "action",
+              "description": "Pip walks to the bench and sits on the bench.",
+              "source": {
+                "line": 32
+              },
+              "actions": [
+                {
+                  "do": "sit",
+                  "who": "pip",
+                  "verb": "sits",
+                  "to": "bench"
+                }
+              ],
+              "duration": {
+                "estimate": 2.69
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.69
+          }
+        },
+        {
+          "id": "s2.sh2",
+          "camera": {
+            "preset": "over_shoulder",
+            "size": "medium_close",
+            "subject": "rex",
+            "over": "pip"
+          },
+          "beats": [
+            {
+              "id": "s2.sh2.b1",
+              "kind": "dialogue",
+              "character": "rex",
+              "text": "Rematch! Sparring this time!",
+              "source": {
+                "line": 35
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 1.89
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.89
+          }
+        },
+        {
+          "id": "s2.sh3",
+          "camera": {
+            "size": "full",
+            "subject": ["pip", "rex"],
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s2.sh3.b1",
+              "kind": "action",
+              "description": "Pip stands up and steps out to face Rex.",
+              "source": {
+                "line": 37
+              },
+              "actions": [
+                {
+                  "do": "stand_up",
+                  "who": "pip",
+                  "verb": "stands up"
+                },
+                {
+                  "do": "walk_to",
+                  "who": "pip",
+                  "verb": "steps",
+                  "to": [-1.5, -4.2, 0]
+                },
+                {
+                  "do": "turn_to",
+                  "who": "pip",
+                  "verb": "turns",
+                  "target": "rex"
+                }
+              ],
+              "duration": {
+                "estimate": 1
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1
+          }
+        },
+        {
+          "id": "s2.sh4",
+          "camera": {
+            "preset": "action",
+            "size": "full",
+            "subject": ["rex", "pip"]
+          },
+          "beats": [
+            {
+              "id": "s2.sh4.b1",
+              "kind": "action",
+              "description": "Rex punches Pip.",
+              "source": {
+                "line": 40
+              },
+              "actions": [
+                {
+                  "do": "punch",
+                  "who": "rex",
+                  "verb": "punches",
+                  "target": "pip"
+                }
+              ],
+              "duration": {
+                "estimate": 0.85
+              }
+            },
+            {
+              "id": "s2.sh4.b2",
+              "kind": "action",
+              "description": "Pip is knocked down.",
+              "source": {
+                "line": 40
+              },
+              "actions": [
+                {
+                  "do": "knock_down",
+                  "who": "pip",
+                  "verb": "knocked down"
+                }
+              ],
+              "duration": {
+                "estimate": 1.5
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.35
+          }
+        },
+        {
+          "id": "s2.sh5",
+          "camera": {
+            "preset": "orbit",
+            "size": "full",
+            "subject": "pip",
+            "amount": 50
+          },
+          "beats": [
+            {
+              "id": "s2.sh5.b1",
+              "kind": "action",
+              "description": "Pip gets up.",
+              "source": {
+                "line": 43
+              },
+              "actions": [
+                {
+                  "do": "get_up",
+                  "who": "pip",
+                  "verb": "gets up"
+                }
+              ],
+              "duration": {
+                "estimate": 1.7
+              }
+            },
+            {
+              "id": "s2.sh5.b2",
+              "kind": "action",
+              "description": "Pip laughs.",
+              "source": {
+                "line": 43
+              },
+              "actions": [
+                {
+                  "do": "emote",
+                  "who": "pip",
+                  "emotion": "happy",
+                  "verb": "laughs"
+                }
+              ],
+              "duration": {
+                "estimate": 0.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.5
+          }
+        },
+        {
+          "id": "s2.sh6",
+          "camera": {
+            "size": "medium_close",
+            "subject": "pip",
+            "angle": "three_quarter_right"
+          },
+          "beats": [
+            {
+              "id": "s2.sh6.b1",
+              "kind": "dialogue",
+              "character": "pip",
+              "text": "Okay, okay. You win this one.",
+              "source": {
+                "line": 45
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 2.66
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.66
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "world": {
+        "hour": 15,
+        "fog": 0.012,
+        "weather": "rain"
+      },
+      "duration": {
+        "estimate": 13.09
+      }
+    }
+  ],
+  "cuts": [],
+  "estimates": {
+    "seconds": 21.53,
+    "words": 15
+  }
+}

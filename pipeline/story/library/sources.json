@@ -1,0 +1,133 @@
+{
+  "$comment": "Verified downloads for the asset library. Only sources whose licence allows use in videos (including commercial) are listed. Khronos files are pinned to a commit and a sha256; Poly Haven files are checked against the md5 its API publishes, and their sha256 is recorded in asset.json. Add entries only after checking the licence on the source page.",
+  "providers": {
+    "khronos": {
+      "name": "Khronos glTF-Sample-Assets",
+      "homepage": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+      "commit": "e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea",
+      "pattern": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/{commit}/Models/{model}/glTF-Binary/{model}.glb"
+    },
+    "polyhaven": {
+      "name": "Poly Haven",
+      "homepage": "https://polyhaven.com",
+      "api": "https://api.polyhaven.com",
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "Creative Commons Zero (public domain)",
+        "commercial": true,
+        "notes": "All Poly Haven assets are CC0. Credit is optional; we record it anyway."
+      }
+    }
+  },
+  "assets": [
+    {
+      "id": "generic.character.rigged-figure",
+      "provider": "khronos",
+      "model": "RiggedFigure",
+      "sha256": "d6be85417d3e256861ee733eea6916093a7af7c79c16366181fd8abcaeb38cf5",
+      "kind": "character",
+      "name": "Rigged Figure (humanoid test rig)",
+      "games": ["generic"],
+      "tags": ["humanoid", "skinned", "test-rig"],
+      "license": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0",
+        "commercial": true,
+        "notes": "Credit required wherever it is shown."
+      },
+      "attribution": "RiggedFigure by Cesium, CC BY 4.0, from the Khronos glTF-Sample-Assets repository",
+      "overrides": {
+        "head": "neck_joint_2"
+      }
+    },
+    {
+      "id": "generic.character.fox",
+      "provider": "khronos",
+      "model": "Fox",
+      "sha256": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+      "kind": "character",
+      "name": "Fox (quadruped with Walk, Run and Survey clips)",
+      "games": ["generic", "fantasy"],
+      "tags": ["quadruped", "animal", "skinned", "embedded-animation"],
+      "license": {
+        "spdx": "CC0-1.0 AND CC-BY-4.0",
+        "name": "Model CC0 (PixelMannen); rigging and animation CC BY 4.0 (tomkranis)",
+        "commercial": true,
+        "notes": "Credit tomkranis for the rig and animations."
+      },
+      "attribution": "Fox model by PixelMannen (CC0); rigging and animation by tomkranis (CC BY 4.0); from the Khronos glTF-Sample-Assets repository"
+    },
+    {
+      "id": "tactical.prop.military-crate",
+      "provider": "polyhaven",
+      "asset": "old_military_crate",
+      "kind": "prop",
+      "games": ["tactical"],
+      "tags": ["crate", "cover"]
+    },
+    {
+      "id": "tactical.prop.road-barrier",
+      "provider": "polyhaven",
+      "asset": "concrete_road_barrier",
+      "kind": "prop",
+      "games": ["tactical"],
+      "tags": ["barrier", "cover", "concrete"]
+    },
+    {
+      "id": "tactical.prop.ammo-box",
+      "provider": "polyhaven",
+      "asset": "ammo_box",
+      "kind": "prop",
+      "games": ["tactical"],
+      "tags": ["box", "metal"]
+    },
+    {
+      "id": "fantasy.prop.treasure-chest",
+      "provider": "polyhaven",
+      "asset": "treasure_chest",
+      "kind": "prop",
+      "games": ["fantasy"],
+      "tags": ["chest", "loot"]
+    },
+    {
+      "id": "fantasy.prop.kite-shield",
+      "provider": "polyhaven",
+      "asset": "kite_shield",
+      "kind": "weapon",
+      "games": ["fantasy"],
+      "tags": ["shield", "medieval"]
+    },
+    {
+      "id": "fantasy.prop.barrel",
+      "provider": "polyhaven",
+      "asset": "wine_barrel_01",
+      "kind": "prop",
+      "games": ["fantasy"],
+      "tags": ["barrel", "wood"]
+    },
+    {
+      "id": "tactical.prop.oil-drum",
+      "provider": "polyhaven",
+      "asset": "Barrel_01",
+      "kind": "prop",
+      "games": ["tactical"],
+      "tags": ["barrel", "metal", "drum"]
+    },
+    {
+      "id": "fantasy.prop.lantern",
+      "provider": "polyhaven",
+      "asset": "wooden_lantern_01",
+      "kind": "prop",
+      "games": ["fantasy"],
+      "tags": ["lantern", "light"]
+    },
+    {
+      "id": "shared.prop.mossy-rocks",
+      "provider": "polyhaven",
+      "asset": "rock_moss_set_01",
+      "kind": "prop",
+      "games": ["fantasy", "generic", "tactical"],
+      "tags": ["rock", "nature"]
+    }
+  ]
+}

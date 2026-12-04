@@ -1,0 +1,70 @@
+{
+  "id": "fantasy",
+  "name": "Fantasy / adventure",
+  "description": "Smooth low-poly heroes (knight with plate, tabard, cape and open helm; mage with robe, hood and glowing staff), original sword, shield, staff and potion, a castle courtyard with walls, towers, gate, well, banners and a training dummy, torch fire and magic sparkles. Places CC0 Poly Haven props when they are in the library.",
+  "rigTypes": ["knight", "mage (canonical humanoid)"],
+  "skeleton": "canonical-humanoid + face bones",
+  "scale": {
+    "unit": "metre",
+    "metresPerUnit": 1
+  },
+  "importFormats": ["glb", "gltf", "fbx", "obj", "blend"],
+  "downloads": [
+    "fantasy.prop.treasure-chest",
+    "fantasy.prop.kite-shield",
+    "fantasy.prop.barrel",
+    "fantasy.prop.lantern",
+    "shared.prop.mossy-rocks"
+  ],
+  "legal": [
+    "Heroes, weapons and the courtyard are original designs.",
+    "Real-world props come only from Poly Haven (CC0) or other sources listed in library/sources.json."
+  ],
+  "cast": ["brann", "lyra"],
+  "environments": {
+    "fantasy.env.courtyard": {
+      "name": "Castle courtyard",
+      "aliases": ["courtyard", "castle", "keep", "fortress", "yard", "gate", "well", "ruins"],
+      "footsteps": "shared.sfx.footstep-stone",
+      "center": [0, 0, 0],
+      "marks": {
+        "gate": {
+          "at": [0, 8.2, 0],
+          "aliases": ["gate", "gates", "portcullis", "entrance"]
+        },
+        "well": {
+          "at": [-4.8, 2.2, 0],
+          "aliases": ["well", "fountain"]
+        },
+        "center": {
+          "at": [0, 0, 0],
+          "aliases": ["center", "middle", "courtyard"]
+        },
+        "front_left": {
+          "at": [-4.5, -1.2, 0],
+          "aliases": ["west side", "left"]
+        },
+        "front_right": {
+          "at": [3.2, -0.6, 0],
+          "aliases": ["east side", "right"]
+        },
+        "chest_spot": {
+          "at": [2.45, -1.6, 0],
+          "aliases": ["chest", "treasure", "treasure chest"]
+        },
+        "banners": {
+          "at": [-6, 8, 0],
+          "aliases": ["banner", "banners", "wall", "back wall"]
+        },
+        "torches": {
+          "at": [3, 8, 0],
+          "aliases": ["torch", "torches", "fire"]
+        },
+        "far_west": {
+          "at": [-10, 0, 0],
+          "aliases": ["far side", "tower"]
+        }
+      }
+    }
+  }
+}

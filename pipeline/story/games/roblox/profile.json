@@ -1,0 +1,109 @@
+{
+  "id": "roblox",
+  "name": "Roblox-style (blocky avatars)",
+  "description": "Original blocky R15 (15 parts) and R6 (6 parts) characters that use Roblox's part names, smooth plastic parts, a studded baseplate, a part-built obby park and house, and part-built props.",
+  "rigTypes": ["r15", "r6"],
+  "skeleton": "canonical-humanoid via the R15/R6 part-name maps (pipeline/story/blender/engine/bonemap.py) + face bones",
+  "scale": {
+    "unit": "stud",
+    "metresPerUnit": 0.28,
+    "avatarHeightStuds": 5.2
+  },
+  "importFormats": [
+    "fbx (Studio avatar export)",
+    "obj (Studio model or place export)",
+    "glb",
+    "gltf",
+    "blend"
+  ],
+  "worldImport": {
+    "tool": "roblox-studio",
+    "how": "Export your own place or model from Roblox Studio (File > Export Selection) to OBJ/FBX; import_world() scales studs to metres. Rigs that use R15 or R6 part names map automatically (rig_map).",
+    "needs": "Roblox Studio signed in with your own account (you sign in yourself; credentials never go through these tools)."
+  },
+  "footage": "Real gameplay footage is recorded from Roblox Studio or the Roblox player in experiences you own or have permission to film (a later Rojo + Luau capture step).",
+  "legal": [
+    "Everything this profile generates is original: rigs, faces, accessories, parts, textures.",
+    "Do not rip catalog items, UGC accessories, faces or other creators' models. Import only your own creations or assets whose creator allows reuse.",
+    "Do not use the Roblox logo or name as if a video were official."
+  ],
+  "cast": ["rex", "pip"],
+  "environments": {
+    "roblox.env.obby-park": {
+      "name": "Obby park with house",
+      "aliases": ["obby", "park", "baseplate", "spawn", "course", "parkour", "lobby", "house"],
+      "footsteps": "shared.sfx.footstep-stone",
+      "center": [-0.56, 0, 0],
+      "marks": {
+        "spawn": {
+          "at": [-3.92, 0, 0.112],
+          "aliases": ["spawn", "spawn pad", "start"]
+        },
+        "obby_start": {
+          "at": [-2.24, 0, 0],
+          "aliases": ["obby", "course", "starting line", "start line", "edge"]
+        },
+        "platform_1": {
+          "at": [-1.4, 0, 0.28],
+          "aliases": ["first platform", "red platform", "platform 1"]
+        },
+        "platform_2": {
+          "at": [0, 0, 0.56],
+          "aliases": ["second platform", "yellow platform", "platform 2"]
+        },
+        "platform_3": {
+          "at": [1.4, 0.28, 0.84],
+          "aliases": ["third platform", "green platform", "platform 3"]
+        },
+        "platform_4": {
+          "at": [2.8, -0.28, 1.12],
+          "aliases": ["fourth platform", "blue platform", "platform 4"]
+        },
+        "finish": {
+          "at": [4.48, 0, 1.12],
+          "aliases": ["finish", "finish line", "goal", "flag", "end"]
+        },
+        "side_lawn": {
+          "at": [-3.08, -1.4, 0],
+          "aliases": ["lawn", "sideline", "side", "watching spot"]
+        },
+        "house_door": {
+          "at": [-2.8, 2.1, 0],
+          "aliases": ["house", "door", "home"]
+        },
+        "lookout": {
+          "at": [2.24, 3.36, 3.36],
+          "aliases": ["tower top", "lookout", "deck"]
+        }
+      },
+      "interactives": {
+        "house_door": {
+          "kind": "door",
+          "object": "rbx_door",
+          "hinge": [-3.22, 2.576, 0],
+          "open": 90,
+          "handle": [-2.52, 2.5, 0.73],
+          "front": [-2.75, 1.95, 0],
+          "back": [-2.75, 3.15, 0],
+          "aliases": ["door", "house door", "front door"]
+        },
+        "bench": {
+          "kind": "seat",
+          "at": [-1.68, -2.24, 0],
+          "front": [-1.68, -2.8, 0],
+          "facing": 0,
+          "height": 0.448,
+          "aliases": ["bench", "seat"]
+        },
+        "truss": {
+          "kind": "ladder",
+          "base": [0.55, 3.36, 0],
+          "top": [0.55, 3.36, 3.36],
+          "exit": [1.9, 3.36, 3.36],
+          "facing": 90,
+          "aliases": ["truss", "tower", "ladder"]
+        }
+      }
+    }
+  }
+}

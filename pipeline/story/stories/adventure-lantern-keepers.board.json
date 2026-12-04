@@ -1,0 +1,890 @@
+{
+  "schema": "screenflow.storyboard",
+  "version": 1,
+  "id": "lantern-keepers-1-the-lantern-keepers",
+  "title": "The Lantern Keepers",
+  "logline": "Two mannequins guard a castle lantern. Tonight it is gone.",
+  "game": "generic",
+  "series": "lantern-keepers",
+  "episode": 1,
+  "format": "episode",
+  "aspect": "16:9",
+  "source": {
+    "path": "pipeline/story/stories/adventure-lantern-keepers.md",
+    "sha256": "fc4838ca05f6c327bda4362d373bf4176b0d5c6774535ff3f5a69daa495d9727",
+    "lines": 52
+  },
+  "plan": {
+    "interpreter": "claude-code",
+    "draftedAt": "2026-12-04T08:57:18.645Z",
+    "revisions": [
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T09:02:29.094Z",
+        "note": "Fig now runs in FROM the gate (the rules read it as running to it) and stops beside Dot; Dot walks after Fig to the well; scene 2 starts where scene 1 ended; torches lit with fire, the well glows (orb + sparkles); the lantern is a prop that Dot picks up; Fig (no face rig) acts his reactions with point/think/cheer instead of expressions; gave Fig a voice of his own."
+      },
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T09:21:14.782Z",
+        "note": "Fig rebuilt as cast.fig v5 (height measured from the skinned mesh: 1.45 m, not 1.26); turnaround checked."
+      }
+    ],
+    "notes": []
+  },
+  "narrator": {
+    "voice": {
+      "engine": "piper",
+      "model": "voice-libritts",
+      "speaker": 52
+    }
+  },
+  "characters": [
+    {
+      "id": "dot",
+      "name": "Dot",
+      "cast": "cast.dot",
+      "personality": "the careful one, keeps lists, hates surprises",
+      "appearance": {
+        "summary": "Neutral mannequin on the canonical skeleton, with a face. Used to preview clips and block out scenes.",
+        "version": 3,
+        "sheetSha256": "05549179af70a65d274e89945f7c63c7d4e5c150d481e6804b275d08846dd4a2",
+        "turnaround": "cast.dot/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 1
+      },
+      "inventory": [],
+      "relationships": {
+        "fig": "partner; exasperated by him"
+      }
+    },
+    {
+      "id": "fig",
+      "name": "Fig",
+      "cast": "cast.fig",
+      "personality": "the brave one, never checks the map",
+      "appearance": {
+        "summary": "Khronos RiggedFigure (Cesium, CC BY 4.0), auto-mapped onto the canonical skeleton. Shows that imported rigs play the same clips.",
+        "version": 5,
+        "sheetSha256": "024863562cfa67739d7b5dabe703cc3cdba3beb64fe7655d06b10197c55d52e2",
+        "turnaround": "cast.fig/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 128
+      },
+      "inventory": [],
+      "relationships": {
+        "dot": "partner; trusts her lists"
+      }
+    }
+  ],
+  "items": {
+    "lantern": {
+      "name": "lantern",
+      "asset": "fantasy.prop.lantern"
+    }
+  },
+  "locations": [
+    {
+      "id": "courtyard",
+      "name": "Castle courtyard",
+      "environment": "fantasy.env.courtyard",
+      "description": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The castle courtyard at dusk",
+      "source": {
+        "line": 14,
+        "end": 32
+      },
+      "location": "courtyard",
+      "timeOfDay": "sunset",
+      "lighting": "golden_hour",
+      "mood": "mysterious",
+      "music": {
+        "id": "shared.music.calm-loop",
+        "volume": 0.2
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "dot",
+          "at": "front_left",
+          "facing": 90,
+          "emotion": "neutral"
+        },
+        {
+          "character": "fig",
+          "at": "gate",
+          "facing": 0
+        }
+      ],
+      "shots": [
+        {
+          "id": "s1.sh1",
+          "camera": {
+            "size": "wide",
+            "subject": "center",
+            "world": true,
+            "angle": 0,
+            "elevation": 14,
+            "move": "dolly_in",
+            "amount": 0.12
+          },
+          "notes": "Establish the courtyard and the gate where the lantern should be.",
+          "beats": [
+            {
+              "id": "s1.sh1.b1",
+              "kind": "action",
+              "description": "Dot walks to the courtyard center.",
+              "source": {
+                "line": 16
+              },
+              "actions": [
+                {
+                  "do": "walk_to",
+                  "who": "dot",
+                  "verb": "walks",
+                  "to": "center"
+                }
+              ],
+              "vfx": [
+                {
+                  "id": "shared.vfx.fire",
+                  "on": [3, 9.3, 2.75],
+                  "at": 0,
+                  "seconds": 40
+                },
+                {
+                  "id": "shared.vfx.fire",
+                  "on": [-3, 9.3, 2.75],
+                  "at": 0,
+                  "seconds": 40
+                }
+              ],
+              "duration": {
+                "estimate": 3.33
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.33
+          }
+        },
+        {
+          "id": "s1.sh2",
+          "camera": {
+            "size": "full",
+            "subject": "fig",
+            "angle": "front",
+            "move": "follow"
+          },
+          "beats": [
+            {
+              "id": "s1.sh2.b1",
+              "kind": "action",
+              "description": "Fig runs in from the gate.",
+              "source": {
+                "line": 16
+              },
+              "actions": [
+                {
+                  "do": "run_to",
+                  "who": "fig",
+                  "verb": "runs",
+                  "to": [1.5, 0.5, 0]
+                }
+              ],
+              "duration": {
+                "estimate": 2.18
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.18
+          }
+        },
+        {
+          "id": "s1.sh3",
+          "camera": {
+            "size": "full",
+            "subject": ["dot", "fig"],
+            "world": true,
+            "angle": 0,
+            "elevation": 6
+          },
+          "beats": [
+            {
+              "id": "s1.sh3.b1",
+              "kind": "dialogue",
+              "character": "fig",
+              "text": "Dot! The lantern is gone! The big one from the gate!",
+              "source": {
+                "line": 18
+              },
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "dot",
+                  "target": "fig"
+                },
+                {
+                  "do": "point",
+                  "who": "fig",
+                  "target": "gate",
+                  "at": 1.4
+                }
+              ],
+              "duration": {
+                "estimate": 4.58
+              }
+            },
+            {
+              "id": "s1.sh3.b2",
+              "kind": "dialogue",
+              "character": "dot",
+              "text": "Gone? It was there at sunset. I checked. Twice.",
+              "source": {
+                "line": 20
+              },
+              "emotion": "scared",
+              "duration": {
+                "estimate": 3.81
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 8.39
+          }
+        },
+        {
+          "id": "s1.sh4",
+          "camera": {
+            "size": "medium_close",
+            "subject": "fig",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s1.sh4.b1",
+              "kind": "dialogue",
+              "character": "fig",
+              "text": "Somebody took it. Or it walked off on its own.",
+              "source": {
+                "line": 22
+              },
+              "actions": [
+                {
+                  "do": "think",
+                  "who": "fig"
+                }
+              ],
+              "duration": {
+                "estimate": 4.2
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 4.2
+          }
+        },
+        {
+          "id": "s1.sh5",
+          "camera": {
+            "size": "medium_close",
+            "subject": "dot",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s1.sh5.b1",
+              "kind": "dialogue",
+              "character": "dot",
+              "text": "Lanterns do not walk, Fig.",
+              "source": {
+                "line": 24
+              },
+              "duration": {
+                "estimate": 2.27
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.27
+          }
+        },
+        {
+          "id": "s1.sh6",
+          "camera": {
+            "size": "medium",
+            "subject": "dot",
+            "angle": "three_quarter_right"
+          },
+          "beats": [
+            {
+              "id": "s1.sh6.b1",
+              "kind": "action",
+              "description": "Dot thinks.",
+              "source": {
+                "line": 26
+              },
+              "actions": [
+                {
+                  "do": "think",
+                  "who": "dot",
+                  "verb": "thinks"
+                }
+              ],
+              "duration": {
+                "estimate": 2
+              }
+            },
+            {
+              "id": "s1.sh6.b2",
+              "kind": "action",
+              "description": "Then she points at the well.",
+              "source": {
+                "line": 26
+              },
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "dot",
+                  "target": "well"
+                },
+                {
+                  "do": "point",
+                  "who": "dot",
+                  "verb": "points",
+                  "target": "well"
+                }
+              ],
+              "duration": {
+                "estimate": 1.9
+              }
+            },
+            {
+              "id": "s1.sh6.b3",
+              "kind": "dialogue",
+              "character": "dot",
+              "text": "There. Footprints. Small ones. Heading to the well.",
+              "source": {
+                "line": 28
+              },
+              "emotion": "thinking",
+              "duration": {
+                "estimate": 3.43
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 7.33
+          }
+        },
+        {
+          "id": "s1.sh7",
+          "camera": {
+            "size": "medium_close",
+            "subject": "fig",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s1.sh7.b1",
+              "kind": "dialogue",
+              "character": "fig",
+              "text": "Then we follow them!",
+              "source": {
+                "line": 30
+              },
+              "actions": [
+                {
+                  "do": "point",
+                  "who": "fig",
+                  "target": "well"
+                }
+              ],
+              "duration": {
+                "estimate": 1.89
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.89
+          }
+        },
+        {
+          "id": "s1.sh8",
+          "camera": {
+            "size": "wide",
+            "subject": "well",
+            "world": true,
+            "angle": 15,
+            "elevation": 10,
+            "move": "truck",
+            "amount": 12
+          },
+          "notes": "They head off towards the well.",
+          "beats": [
+            {
+              "id": "s1.sh8.b1",
+              "kind": "action",
+              "description": "Fig runs to the well.",
+              "source": {
+                "line": 32
+              },
+              "actions": [
+                {
+                  "do": "run_to",
+                  "who": "fig",
+                  "verb": "runs",
+                  "to": "well"
+                }
+              ],
+              "duration": {
+                "estimate": 1.81
+              }
+            },
+            {
+              "id": "s1.sh8.b2",
+              "kind": "action",
+              "description": "Dot sighs and walks after him.",
+              "source": {
+                "line": 32
+              },
+              "actions": [
+                {
+                  "do": "emote",
+                  "who": "dot",
+                  "emotion": "sad",
+                  "verb": "sighs"
+                },
+                {
+                  "do": "walk_to",
+                  "who": "dot",
+                  "verb": "walks",
+                  "to": "fig",
+                  "at": 0.6
+                }
+              ],
+              "duration": {
+                "estimate": 3.59
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 5.4
+          }
+        }
+      ],
+      "continuity": {
+        "events": [
+          "The big lantern by the gate went missing at dusk",
+          "Dot found small footprints leading to the well"
+        ],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 34.99
+      },
+      "atmosphere": "Last light on the stones, torches just lit"
+    },
+    {
+      "id": "s2",
+      "title": "The well, at night",
+      "source": {
+        "line": 34,
+        "end": 51
+      },
+      "location": "courtyard",
+      "timeOfDay": "night",
+      "lighting": "night",
+      "mood": "tense",
+      "music": {
+        "id": "shared.music.tension-loop",
+        "volume": 0.25
+      },
+      "props": [
+        {
+          "id": "lantern",
+          "asset": "fantasy.prop.lantern",
+          "at": [-5.6, 1.4, 0],
+          "yaw": 20,
+          "item": "lantern"
+        }
+      ],
+      "cast": [
+        {
+          "character": "fig",
+          "at": "well",
+          "facing": -124
+        },
+        {
+          "character": "dot",
+          "at": [-3.8, 1.74, 0],
+          "facing": "fig",
+          "emotion": "scared"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s2.sh1",
+          "camera": {
+            "size": "wide",
+            "subject": "well",
+            "world": true,
+            "angle": 20,
+            "elevation": 12,
+            "move": "dolly_in",
+            "amount": 0.15
+          },
+          "beats": [
+            {
+              "id": "s2.sh1.b1",
+              "kind": "action",
+              "description": "Fig looks into the well.",
+              "source": {
+                "line": 37
+              },
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "fig",
+                  "verb": "looks",
+                  "target": [-6, 3, 0]
+                }
+              ],
+              "vfx": [
+                {
+                  "id": "shared.vfx.fire",
+                  "on": [3, 9.3, 2.75],
+                  "at": 0,
+                  "seconds": 40
+                },
+                {
+                  "id": "shared.vfx.fire",
+                  "on": [-3, 9.3, 2.75],
+                  "at": 0,
+                  "seconds": 40
+                }
+              ],
+              "duration": {
+                "estimate": 0.8
+              }
+            },
+            {
+              "id": "s2.sh1.b2",
+              "kind": "action",
+              "description": "A glow rises from the water.",
+              "source": {
+                "line": 37
+              },
+              "sfx": [
+                {
+                  "id": "shared.sfx.magic",
+                  "at": 0
+                }
+              ],
+              "vfx": [
+                {
+                  "id": "shared.vfx.glow_orb",
+                  "on": [-6, 3, 0.7],
+                  "at": 0,
+                  "seconds": 40
+                },
+                {
+                  "id": "shared.vfx.sparkles",
+                  "on": [-6, 3, 0.7],
+                  "at": 0.2,
+                  "seconds": 3
+                }
+              ],
+              "highlight": "the glowing well",
+              "duration": {
+                "estimate": 0.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.6
+          }
+        },
+        {
+          "id": "s2.sh2",
+          "camera": {
+            "size": "medium",
+            "subject": "fig",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s2.sh2.b1",
+              "kind": "dialogue",
+              "character": "fig",
+              "text": "Dot... the well is glowing.",
+              "source": {
+                "line": 39
+              },
+              "actions": [
+                {
+                  "do": "turn_to",
+                  "who": "fig",
+                  "target": "dot"
+                },
+                {
+                  "do": "point",
+                  "who": "fig",
+                  "target": [-6, 3, 0],
+                  "at": 0.5
+                }
+              ],
+              "duration": {
+                "estimate": 2.27
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.27
+          }
+        },
+        {
+          "id": "s2.sh3",
+          "camera": {
+            "size": "medium_close",
+            "subject": "dot",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s2.sh3.b1",
+              "kind": "dialogue",
+              "character": "dot",
+              "text": "That is not a lantern. That is magic.",
+              "source": {
+                "line": 41
+              },
+              "emotion": "surprised",
+              "duration": {
+                "estimate": 3.43
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.43
+          }
+        },
+        {
+          "id": "s2.sh4",
+          "camera": {
+            "size": "wide",
+            "subject": ["fig", "dot"],
+            "world": true,
+            "angle": 10,
+            "elevation": 18,
+            "move": "crane_up",
+            "amount": 1.2
+          },
+          "beats": [
+            {
+              "id": "s2.sh4.b1",
+              "kind": "narration",
+              "text": "Somewhere below the courtyard, something had borrowed a light.",
+              "source": {
+                "line": 43
+              },
+              "duration": {
+                "estimate": 3.81
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.81
+          }
+        },
+        {
+          "id": "s2.sh5",
+          "camera": {
+            "size": "full",
+            "subject": "dot",
+            "angle": "three_quarter_left",
+            "move": "follow"
+          },
+          "beats": [
+            {
+              "id": "s2.sh5.b1",
+              "kind": "action",
+              "description": "Dot picks up the lantern beside the well.",
+              "source": {
+                "line": 45
+              },
+              "actions": [
+                {
+                  "do": "walk_to",
+                  "who": "dot",
+                  "to": [-5.25, 1.05, 0]
+                },
+                {
+                  "do": "pick_up",
+                  "who": "dot",
+                  "verb": "picks",
+                  "item": "lantern"
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.pop",
+                  "at": 1.9
+                }
+              ],
+              "duration": {
+                "estimate": 2.15
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.15
+          }
+        },
+        {
+          "id": "s2.sh6",
+          "camera": {
+            "size": "medium",
+            "subject": "fig",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s2.sh6.b1",
+              "kind": "dialogue",
+              "character": "fig",
+              "text": "Best. Night. Ever.",
+              "source": {
+                "line": 47
+              },
+              "actions": [
+                {
+                  "do": "cheer",
+                  "who": "fig",
+                  "seconds": 1.6
+                }
+              ],
+              "duration": {
+                "estimate": 1.6
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.6
+          }
+        },
+        {
+          "id": "s2.sh7",
+          "camera": {
+            "size": "medium_close",
+            "subject": "dot",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s2.sh7.b1",
+              "kind": "dialogue",
+              "character": "dot",
+              "text": "Worst night. Definitely the worst.",
+              "source": {
+                "line": 49
+              },
+              "emotion": "sad",
+              "duration": {
+                "estimate": 2.27
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.27
+          }
+        },
+        {
+          "id": "s2.sh8",
+          "camera": {
+            "size": "wide",
+            "subject": ["fig", "dot"],
+            "world": true,
+            "angle": 0,
+            "elevation": 10,
+            "move": "dolly_out",
+            "amount": 0.2
+          },
+          "beats": [
+            {
+              "id": "s2.sh8.b1",
+              "kind": "action",
+              "description": "Fig cheers.",
+              "source": {
+                "line": 51
+              },
+              "actions": [
+                {
+                  "do": "cheer",
+                  "who": "fig",
+                  "verb": "cheers",
+                  "seconds": 2.4
+                }
+              ],
+              "duration": {
+                "estimate": 2.4
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.4
+          }
+        }
+      ],
+      "continuity": {
+        "events": [
+          "The well glowed with magic: something below the courtyard had borrowed the light",
+          "Dot found the lantern beside the well"
+        ],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 19.53
+      },
+      "atmosphere": "Dark, torchlight, a blue glow from the water"
+    }
+  ],
+  "cuts": [],
+  "shorts": [
+    {
+      "id": "short-1",
+      "title": "The castle courtyard at dusk → The well, at night",
+      "from": "s1.sh1.b1",
+      "to": "s2.sh1.b1",
+      "reason": "visual effect, run_to, exclamation, scared reaction",
+      "hook": "Dot! The lantern is gone! The big one from the gate!",
+      "score": 3.76,
+      "seconds": 35.8
+    },
+    {
+      "id": "short-2",
+      "title": "The well, at night",
+      "from": "s2.sh1.b2",
+      "to": "s2.sh8.b1",
+      "reason": "marked: the glowing well, visual effect, sound hit, surprised reaction, cheer",
+      "hook": "Dot... the well is glowing.",
+      "score": 6.88,
+      "seconds": 18.7
+    }
+  ],
+  "estimates": {
+    "seconds": 54.52,
+    "words": 77
+  }
+}

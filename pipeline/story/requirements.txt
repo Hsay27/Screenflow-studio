@@ -1,0 +1,7 @@
+# Story engine Python dev environment (the venv in ~/.screenflow/tools/venv).
+# The pipeline scripts themselves use only the standard library; Blender
+# scripts run inside Blender's own bundled Python 3.13, not this venv.
+# Change a pin here, then regenerate the hashed lock:
+#   uv pip compile pipeline/story/requirements.txt --python-version 3.13 --generate-hashes -o pipeline/story/requirements.lock
+fake-bpy-module-5.2==20260730   # bpy type stubs for editors and linting (MIT)
+pytest==9.2.0                   # tests for Blender-free story logic (MIT)

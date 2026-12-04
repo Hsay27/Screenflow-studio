@@ -1,0 +1,11 @@
+{
+  "id": "lyra",
+  "game": "fantasy",
+  "name": "Lyra",
+  "description": "Mage: violet robe with gold trim, hood, long silver hair, staff with a glowing blue orb.",
+  "look": "lyra",
+  "props": {},
+  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 70 },
+  "personality": "Witty, curious, teases Brann.",
+  "tags": ["hero"]
+}

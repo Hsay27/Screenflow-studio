@@ -1,0 +1,62 @@
+{
+  "id": "tactical",
+  "name": "Stylized tactical shooter",
+  "description": "Smooth low-poly operators with helmets, vests, backpacks and knee pads; original stylized rifle and pistol; a training compound with containers, sandbags, walls and pop-up targets; golden-hour lighting (neon_dusk preset available) and muzzle flashes. Places CC0 Poly Haven props when they are in the library.",
+  "rigTypes": ["operator (canonical humanoid)"],
+  "skeleton": "canonical-humanoid (full: spine, neck, shoulders, forearms, hands, shins, feet) + face bones",
+  "scale": {
+    "unit": "metre",
+    "metresPerUnit": 1,
+    "operatorHeight": 1.8
+  },
+  "importFormats": ["glb", "gltf", "fbx", "obj", "blend"],
+  "downloads": [
+    "tactical.prop.military-crate",
+    "tactical.prop.road-barrier",
+    "tactical.prop.ammo-box",
+    "tactical.prop.oil-drum"
+  ],
+  "legal": [
+    "Operators, weapons and maps are original designs; do not recreate a specific game's agents, weapon skins or maps.",
+    "Real-world props come only from Poly Haven (CC0) or other sources listed in library/sources.json."
+  ],
+  "cast": ["vega", "kato"],
+  "environments": {
+    "tactical.env.compound": {
+      "name": "Training compound",
+      "aliases": ["compound", "base", "training ground", "range", "yard", "outpost"],
+      "footsteps": "shared.sfx.footstep-stone",
+      "center": [0, 0, 0],
+      "marks": {
+        "entry": {
+          "at": [-5.5, -0.9, 0],
+          "aliases": ["entry", "entrance", "west"]
+        },
+        "crate_cover": {
+          "at": [-3.4, -1, 0],
+          "aliases": ["crate", "cover", "crates"]
+        },
+        "firing_line": {
+          "at": [-1.6, -1, 0],
+          "aliases": ["firing line", "range", "line"]
+        },
+        "overwatch": {
+          "at": [-0.2, 2.6, 0],
+          "aliases": ["overwatch", "lookout", "watch"]
+        },
+        "barrier": {
+          "at": [2, 3.4, 0],
+          "aliases": ["barrier", "roadblock"]
+        },
+        "drum": {
+          "at": [-5.5, 2.6, 0],
+          "aliases": ["drum", "oil drum", "barrel"]
+        },
+        "center": {
+          "at": [0, 0, 0],
+          "aliases": ["center", "middle"]
+        }
+      }
+    }
+  }
+}

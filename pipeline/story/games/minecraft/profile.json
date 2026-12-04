@@ -1,0 +1,120 @@
+{
+  "id": "minecraft",
+  "name": "Minecraft-style (block world)",
+  "description": "Block-style player rigs (classic 4 px and slim 3 px arms) that wear standard 64x64 player skins, voxel terrain and buildings with original pixel textures, voxel tools, and Minecraft world import through Mineways.",
+  "rigTypes": ["block-classic", "block-slim"],
+  "skeleton": "canonical-humanoid (hips, chest, head, upper_arm.L/R, thigh.L/R) + face bones",
+  "scale": {
+    "unit": "block",
+    "metresPerUnit": 1,
+    "playerHeight": 1.8,
+    "pixel": 0.05625
+  },
+  "importFormats": [
+    "png (64x64 or 64x32 player skin)",
+    "obj (Mineways world export)",
+    "glb",
+    "gltf",
+    "fbx",
+    "blend"
+  ],
+  "worldImport": {
+    "tool": "mineways",
+    "how": "Mineways exports a Java Edition world save to OBJ; import_world() loads it with crisp textures and MCprep materials.",
+    "needs": "A Java Edition world save. Bedrock worlds must first be converted to Java format with a converter such as Amulet."
+  },
+  "legal": [
+    "Everything this profile generates is original: rigs, skins, block textures, props.",
+    "Player skins you import must be your own or used with the creator's permission.",
+    "Do not extract textures, mobs or models from the game files. Mineways and MCprep exports that contain Minecraft textures are Mojang assets: use them only with your own Minecraft licence and follow Mojang's usage guidelines (add 'Not an official Minecraft product')."
+  ],
+  "cast": ["kip", "nova"],
+  "environments": {
+    "minecraft.env.meadow": {
+      "name": "Voxel meadow with cottage",
+      "aliases": [
+        "meadow",
+        "field",
+        "plains",
+        "grass",
+        "outside",
+        "path",
+        "cottage",
+        "village",
+        "pond"
+      ],
+      "footsteps": "shared.sfx.footstep-grass",
+      "center": [0, 0, 0],
+      "marks": {
+        "path_west": {
+          "at": [-9, 0, 0],
+          "aliases": ["path", "trail", "road", "west"]
+        },
+        "path_center": {
+          "at": [-1.5, -0.6, 0],
+          "aliases": ["center", "middle", "clearing"]
+        },
+        "path_east": {
+          "at": [3.5, -0.4, 0],
+          "aliases": ["east"]
+        },
+        "cottage_door": {
+          "at": [10, 2.6, 0],
+          "aliases": ["cottage", "house", "home", "doorway"]
+        },
+        "cottage_yard": {
+          "at": [8, 0.5, 0],
+          "aliases": ["yard", "garden"]
+        },
+        "pond": {
+          "at": [-8, 3.1, 0],
+          "aliases": ["pond", "water", "lake", "shore"]
+        },
+        "stones": {
+          "at": [-5.5, 2.7, 0],
+          "aliases": ["stone", "stones", "rock", "rocks", "boulder"]
+        },
+        "mine_spot": {
+          "at": [1.7, -0.6, 0],
+          "aliases": ["mine", "quarry", "block"]
+        },
+        "torch": {
+          "at": [8.2, 3, 0],
+          "aliases": ["torch", "torchlight"]
+        },
+        "lookout": {
+          "at": [4.5, 2.5, 4],
+          "aliases": ["tower top", "lookout top", "top of the tower"]
+        }
+      },
+      "interactives": {
+        "cottage_door": {
+          "kind": "door",
+          "object": "mc_door",
+          "hinge": [9.5, 3.58, 0],
+          "open": 90,
+          "handle": [10.3, 3.46, 1],
+          "front": [10.1, 2.75, 0],
+          "back": [10, 5.2, 0],
+          "aliases": ["door", "cottage door", "front door"]
+        },
+        "bench": {
+          "kind": "seat",
+          "at": [-3.75, 2.5, 0],
+          "front": [-3.75, 1.85, 0],
+          "facing": 0,
+          "height": 0.5,
+          "aliases": ["bench", "seat"]
+        },
+        "tower_ladder": {
+          "kind": "ladder",
+          "base": [4.5, 1.12, 0],
+          "top": [4.5, 1.12, 4],
+          "exit": [4.5, 2.5, 4],
+          "facing": 180,
+          "aliases": ["ladder", "tower", "lookout tower"]
+        }
+      }
+    }
+  }
+}

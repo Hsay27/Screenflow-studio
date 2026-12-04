@@ -1,0 +1,113 @@
+{
+  "id": "generic",
+  "name": "Generic custom 3D",
+  "description": "Any rigged model from GLB, glTF, FBX, OBJ or .blend. Humanoid rigs are auto-mapped onto the canonical skeleton (with per-character bone overrides) and play every canonical clip; non-humanoid rigs keep their own embedded animations. Includes a neutral mannequin and a photo-studio stage with a turntable.",
+  "rigTypes": [
+    "imported humanoid (auto-mapped)",
+    "imported non-humanoid (embedded clips)",
+    "mannequin"
+  ],
+  "skeleton": "canonical-humanoid via bonemap.auto_map (names, hierarchy, side and an upright test) + overrides",
+  "scale": {
+    "unit": "metre",
+    "metresPerUnit": 1
+  },
+  "importFormats": ["glb", "gltf", "fbx", "obj", "blend"],
+  "downloads": ["generic.character.rigged-figure", "generic.character.fox"],
+  "legal": [
+    "Import only models you made or that are published with a licence that allows this use; record the licence with pnpm story:assets import.",
+    "CC BY assets must be credited on screen or in the description: showcase scenes burn the credit lines into the frame and write credits.txt."
+  ],
+  "cast": ["dot", "fig", "sam", "mira"],
+  "environments": {
+    "generic.env.studio": {
+      "name": "Photo studio with turntable",
+      "aliases": ["studio", "stage", "turntable", "set"],
+      "footsteps": "shared.sfx.footstep-stone",
+      "center": [0, 0.6, 0],
+      "marks": {
+        "turntable": {
+          "at": [0, 0.6, 0.085],
+          "aliases": ["turntable", "pedestal"]
+        },
+        "stage_left": {
+          "at": [-2.2, 0.3, 0],
+          "aliases": ["left"]
+        },
+        "stage_right": {
+          "at": [2.2, 0.3, 0],
+          "aliases": ["right"]
+        },
+        "wings_left": {
+          "at": [-5, 0.2, 0],
+          "aliases": ["wings", "offstage", "entrance"]
+        }
+      }
+    },
+    "generic.env.backyard": {
+      "name": "Backyard with cabin",
+      "aliases": ["backyard", "garden", "yard", "cabin", "outside"],
+      "footsteps": "shared.sfx.footstep-grass",
+      "center": [0, 0.5, 0],
+      "marks": {
+        "yard": {
+          "at": [0, 0, 0],
+          "aliases": ["middle", "center", "lawn"]
+        },
+        "path_start": {
+          "at": [0, -3, 0],
+          "aliases": ["path", "front", "gate"]
+        },
+        "west_lawn": {
+          "at": [-4, -0.5, 0],
+          "aliases": ["west", "left"]
+        },
+        "east_lawn": {
+          "at": [4, -0.5, 0],
+          "aliases": ["east", "right"]
+        },
+        "crates": {
+          "at": [2.3, 3.5, 0],
+          "aliases": ["crate", "boxes"]
+        },
+        "lamp": {
+          "at": [-1.2, 1.1, 0],
+          "aliases": ["lamp post", "light"]
+        },
+        "lookout": {
+          "at": [-6, 6, 2.5],
+          "aliases": ["platform", "top of the lookout", "tree house"]
+        }
+      },
+      "interactives": {
+        "cabin_door": {
+          "kind": "door",
+          "object": "gen_door",
+          "hinge": [4.5, 4.04, 0],
+          "open": 90,
+          "handle": [5.38, 3.98, 1],
+          "front": [5, 3.35, 0],
+          "back": [5, 4.75, 0],
+          "aliases": ["door", "cabin", "cabin door", "front door", "house"]
+        },
+        "bench": {
+          "kind": "seat",
+          "at": [-3, 3, 0],
+          "front": [-3, 2.4, 0],
+          "facing": 0,
+          "height": 0.45,
+          "aliases": ["bench", "seat"]
+        },
+        "ladder": {
+          "kind": "ladder",
+          "base": [-6, 4.45, 0],
+          "top": [-6, 4.45, 2.5],
+          "exit": [-6, 5.6, 2.5],
+          "facing": 180,
+          "aliases": ["ladder", "lookout ladder"]
+        }
+      }
+    }
+  },
+  "borrows": ["fantasy", "tactical"]
+}

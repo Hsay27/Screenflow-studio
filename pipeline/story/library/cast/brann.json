@@ -1,0 +1,11 @@
+{
+  "id": "brann",
+  "game": "fantasy",
+  "name": "Brann",
+  "description": "Knight: steel plate, blue tabard with a gold emblem, red cape, open helm, sword and shield.",
+  "look": "brann",
+  "props": {},
+  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 260 },
+  "personality": "Brave, earnest, a little vain about his sword work.",
+  "tags": ["hero"]
+}

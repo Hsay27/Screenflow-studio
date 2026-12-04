@@ -1,0 +1,25 @@
+{
+  "id": "sam",
+  "game": "generic",
+  "name": "Sam",
+  "description": "Easy-going teenager in a mustard hoodie and jeans. Procedural figure on the canonical skeleton, short hair, animated face.",
+  "personality": "Relaxed, curious, easily impressed.",
+  "source": {
+    "procedural": "mannequin",
+    "height": 1.72,
+    "build": "average",
+    "hair": "short",
+    "palette": {
+      "skin": "#c68a62",
+      "top": "#e0a526",
+      "bottom": "#3b5378",
+      "shoes": "#f1efe9",
+      "hands": "#c68a62",
+      "eyes": "#2a1b12",
+      "hair": "#2b1c10"
+    }
+  },
+  "props": {},
+  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 180 },
+  "tags": ["hero"]
+}

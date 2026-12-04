@@ -1,0 +1,13 @@
+{
+  "id": "kip",
+  "game": "minecraft",
+  "name": "Kip",
+  "description": "Cheerful explorer in an orange hoodie. Classic (4 px) arms, animated face overlay.",
+  "rig": "block-classic",
+  "skin": { "asset": "minecraft.skin.kip" },
+  "face": "overlay",
+  "props": {},
+  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 200 },
+  "personality": "Curious, upbeat, talks fast, asks questions.",
+  "tags": ["hero"]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "fig",
+  "game": "generic",
+  "name": "Fig",
+  "description": "Khronos RiggedFigure (Cesium, CC BY 4.0), auto-mapped onto the canonical skeleton. Shows that imported rigs play the same clips.",
+  "source": { "asset": "generic.character.rigged-figure" },
+  "overrides": { "head": "neck_joint_2" },
+  "props": {},
+  "license": {
+    "spdx": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "commercial": true,
+    "notes": "Built from generic.character.rigged-figure; credit Cesium."
+  },
+  "tags": ["imported"]
+}
