@@ -141,5 +141,6 @@ something verified that was not run.
 
 ## Git
 
-Commit only when the user asks. When they do, commit small, working steps on a
-branch and open a pull request against `main`.
+Commit only when the user asks. When they do, run the checks above, commit
+small, working steps directly on `main` and push `main`. Do not create feature
+branches or pull requests unless the user asks for one.
