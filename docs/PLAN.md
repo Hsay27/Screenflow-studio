@@ -183,6 +183,18 @@ the recording, so no existing code path needed a second time base.
 - Still to do: light theme, and a narrow-window layout (the editor needs
   1024 px today).
 
+## Branch: gaming story engine
+
+Design and roadmap for story script → animated game-style video (voxel and
+blocky-avatar styles, voices, subtitles, music, export) on branch
+`feature/gaming-story-engine`: [`GAMING_STORY_ENGINE.md`](GAMING_STORY_ENGINE.md).
+Its tasks (G0–G7) are tracked in that file. The toolchain, the dev
+environment, the gaming asset library
+([`ASSET_LIBRARY.md`](ASSET_LIBRARY.md)) and the script-to-storyboard engine
+with animatics ([`STORYBOARD.md`](STORYBOARD.md)) and the 3D animation engine
+([`ANIMATION_ENGINE.md`](ANIMATION_ENGINE.md)) are built. Next: final-quality
+renders reviewed, and assembling the finished video (G3.4).
+
 ## Known issues
 
 - `tourlib.py` needs the external automation server and macOS (task 1.3).
@@ -267,3 +279,158 @@ the recording, so no existing code path needed a second time base.
   Windows: the `screenflow` MCP needs a full VS Code restart, the API-key
   REAL Claude test has no key (by design), person-image/MusicGen tests need
   `SF_FIXTURE_PERSON_IMAGE`.
+- **2026-12-04**: branch `feature/gaming-story-engine`; design and roadmap
+  written in `docs/GAMING_STORY_ENGINE.md` (no code yet). Baseline on
+  Windows 11, Node 26.14.0, fresh (`turbo --force`): typecheck, lint,
+  format and build pass; 206 unit tests pass but `pnpm test` exits 1 because
+  of an unhandled FileHandle-GC error in the desktop suite on Node 26
+  (`remux.ts`, reproduced 3/3; a cancel-the-output fix did not help and was
+  reverted). Browser tests: 4 passed, 22 skipped (no `SF_FIXTURE_PROJECT` on
+  this machine; the desktop e2e that makes one was not run). Python is not
+  installed here (Store stub only), so the Python pipeline scripts cannot run.
+- **2026-12-04** (later): story toolchain. Researched Blender, MCprep,
+  Mineways, Rhubarb, FFmpeg, Blockbench, Roblox Studio, Poly Haven, Mixamo
+  and ElevenLabs (capabilities, Windows fit, licences; `docs/STORY_TOOLS.md`).
+  `scripts/install-story-tools.ps1` installs pinned, checksum-verified
+  Blender 5.2.5 LTS (portable), FFmpeg n8.1.4, Rhubarb 1.14.0, Piper 1.2 (MIT)
+  with the LibriTTS-R voice (CC BY 4.0) and MCprep 3.6.3 into
+  `~/.screenflow/tools` (MCprep's forced usage tracking patched off locally).
+  `pipeline/story/smoke_test.mjs` verified the chain with real outputs:
+  Piper (2 voices) → FFmpeg → Rhubarb → Poly Haven HDRI → Blender EEVEE at
+  0.32 s/frame for 720p on the RTX 4060 (Cycles OptiX 3.3 s/frame) → MP4 →
+  ScreenFlow import and captions → export validation 8/8, saved, frames
+  inspected. Deferred pending user decisions: Mineways and MCprep assets
+  (need Minecraft), Roblox Studio, Mixamo (manual), ElevenLabs (paid).
+  Renderer decision changed from in-browser Three.js to headless Blender
+  (`docs/GAMING_STORY_ENGINE.md`).
+- **2026-12-04** (evening): story engine development environment.
+  - **Setup:** `pnpm story:setup` (`scripts/setup-story-env.ps1`) installs
+    repo deps and the pinned tools, now also Mineways (repo commit 1746250),
+    uv 0.13.9, CPython 3.13.13 and a hash-locked venv. It then writes a render
+    profile from a hardware probe (`pipeline/story/hardware.mjs`: RTX 4060
+    8 GB → EEVEE 1080p finals, Cycles OptiX available) and runs
+    `pnpm story:doctor`. The doctor reports 28 checks, plus 4 real-output
+    checks with `--deep`, all OK.
+  - **Demo:** `pnpm story:demo` renders a moving-camera demo headless (walking
+    character, voxel valley, sun/fill/practical light, dolly → crane → orbit,
+    SAPI narration). 192 frames at 0.336 s per frame. Imported into ScreenFlow
+    (port 3210, isolated), frames checked, captioned, exported with validation
+    11/11 and saved.
+  - **Optional paths verified:** Mineways headless export of its test world →
+    Blender + MCprep, and `export_roblox.py` (studs, 20k triangles, 1024 px,
+    FBX round trip).
+  - **Shared code:** `voxel_kit.py` is now used by both Blender scripts.
+  - **Fixes:** the Node 26 desktop-test failure (`remux.ts` now owns its file
+    handle; new `remux.test.ts`), and Blender script errors now fail the run
+    (`--python-exit-code 1`).
+  - **Checks:** typecheck, lint, test (209) and format pass;
+    `pnpm story:test` 7/7; web e2e 4 pass / 22 skipped (no fixture recording,
+    same as baseline).
+- **2026-12-04** (night): gaming asset library (`docs/ASSET_LIBRARY.md`).
+  - **Profiles:** five game profiles as independent adapters in
+    `pipeline/story/games/` (minecraft, roblox, tactical, fantasy, generic),
+    found by folder.
+  - **Engine** (`pipeline/story/blender/engine/`): canonical skeleton, bone
+    auto-mapping (R15/R6, Mixamo- and Unreal-style names, an upright test),
+    11 data clips with layers, retargeting, face bones with expressions and
+    visemes, presets, VFX.
+  - **Library:** records with sha256, version, licence, attribution and rig
+    info, validated, with a `registry.json` index.
+  - **Downloads:** pinned Khronos RiggedFigure and Fox, and nine Poly Haven
+    CC0 props.
+  - **Audio:** procedural SFX and music.
+  - **Cast:** 10 cast sheets with build locks (`cast check`), plus
+    turnarounds.
+  - **Samples:** one showcase video per profile, rendered with EEVEE at
+    720p (40–50 s each) and frames checked.
+  - **World import:** Minecraft `import_world` tested on Mineways' Block
+    Test World.
+  - **Checks:** typecheck, lint, test (209) and format pass;
+    `pnpm story:test` 17/17; `pnpm story:pytest` 12/12; ruff (pyflakes
+    rules) clean. Web e2e was not re-run: no editor code changed.
+- **2026-12-04** (day): script-to-storyboard engine (`docs/STORYBOARD.md`).
+  - **Flow:** `pnpm story:board`: draft (rules), refine in Claude Code
+    (`/storyboard`, no model API), check, render. Code in
+    `pipeline/story/storyboard/`.
+  - **Storyboard:** versioned schema (`screenflow.storyboard` v1, JSON Schema
+    2020-12) with characters, voices, places with named marks, scenes,
+    shots, beats, cameras, lighting, music, sounds, effects, estimated and
+    measured lengths, and Shorts.
+  - **Checks before rendering:**
+    - missing assets, unsupported actions (with the nearest supported one)
+      and character typos;
+    - staging: unknown marks, two characters on one spot, someone between
+      the camera and its subject;
+    - fidelity: every spoken line matched to its script line;
+    - continuity, and length.
+  - **Continuity:** series bible in `~/.screenflow/stories/series/`. An
+    example episode 2 (`minecraft-pickaxe-returns.md`) is refused until
+    episode 1 is committed, because the pickaxe changed hands.
+  - **Render:** Piper voices, Rhubarb lip sync, a frame schedule, the
+    Blender director (EEVEE animatic), an FFmpeg mix, and
+    `storyboard.html`/`.md`. The director turns cameras away from scenery
+    with ray casts.
+  - **Examples:** Minecraft, Roblox and generic adventure animatics
+    (29.8 s, 25.2 s and 49.7 s) rendered and checked frame by frame.
+  - **Fixes found in the frames:**
+    - imported rigs (Fig) were moved in their glTF parent's rotated space,
+      so Fig was 8 m underground; cast members now move by a "mover";
+    - imported rig height is now measured from the skinned mesh (cast.fig
+      v5: 1.45 m);
+    - night lighting is readable;
+    - wide shots of a place frame the people in it.
+  - **Checks:** typecheck, lint, test (209) and format pass;
+    `pnpm story:test` 33/33; `pnpm story:pytest` 12/12; ESLint on
+    `pipeline/story/storyboard` and ruff (F, E9) on the Blender code are
+    clean. Web e2e was not re-run: no editor code changed.
+
+- **2026-12-04** (late): 3D animation engine (`docs/ANIMATION_ENGINE.md`).
+  - **Actions:** 46 on the canonical skeleton for every rig: locomotion with
+    sprint, jump, fall, climb; sit, stand up, knock-down, get up; talk,
+    listen, look-at; pick up, hold, give, drop, place; punch, kick, block,
+    react; five emotions as additive body layers; gestures; mining, doors,
+    pushing.
+  - **Motion:** layered blending with crossfades, stride-matched speed (no
+    foot sliding), two-bone arm IK with poles, look-at that turns the body
+    past the neck, a ground lock, seat pins, held and dropped objects,
+    ground snapping with characters hidden from the rays, routing round
+    scenery.
+  - **Cameras:** ten presets (establishing, close-up, over-the-shoulder,
+    tracking, first-person, third-person, reveal, slow dolly, orbit, action).
+    They are checked against the scene along their path and for foreground
+    clutter.
+  - **Worlds:** time of day that changes during a scene, height fog, baked
+    weather (rain, snow, leaves, fireflies, dust, embers), and a look per
+    game style. Doors, seats and ladders are added to the meadow and the obby
+    park, plus a new generic backyard environment and two generic cast
+    members (Sam, Mira).
+  - **Reuse:** each scene starts from a style template (`shared.template.*`);
+    every clip is an asset-marked Action (`shared.actions.canonical`).
+  - **Scenes:** one Blender process per scene, a manifest of hashes,
+    `--resume` and `--scene`. A failed scene is reported with the command
+    to redo it, and the rest are kept.
+  - **Visual checks before rendering:** floating and sinking, clipping,
+    missing textures, broken rigs, framing, and a camera inside a character.
+    Black and flat frames are checked after rendering.
+  - **Samples:** three original stories at 1280×720, 24 fps, all 0 QA
+    errors, inspected frame by frame:
+    - Minecraft `minecraft-race-to-the-lookout`: 24.9 s, rendered in 206 s;
+    - Roblox `roblox-obby-rematch`: 24.6 s, 259 s;
+    - generic `generic-lantern-night`: 26.0 s, 211 s.
+  - **Fixed from the frames:**
+    - cameras flying into trees (only the first frame was checked);
+    - close-ups cropping block heads (now sized by the head);
+    - over-the-shoulder shots behind posts;
+    - a tracking camera passing through a character;
+    - looks behind the body;
+    - walking over a bench;
+    - Rex standing inside a platform (the ground ray stopped inside his own
+      mesh);
+    - R15 rigs floating 9 cm (rest height measured differently from posed
+      height);
+    - rain too sparse to see;
+    - an FFmpeg mix that never ended when two scenes shared a looping track;
+    - face bones reported as broken.
+  - **Checks:** typecheck, lint, 147 unit tests, format, 41 story tests, 24
+    Python tests and ruff pass. The e2e browser tests were not run (no
+    editor code changed).

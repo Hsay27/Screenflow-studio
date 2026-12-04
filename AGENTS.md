@@ -113,22 +113,28 @@ something verified that was not run.
 
 ## Where things are
 
-| Need                                                         | Look at                                                                                        |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| What to build next                                           | `docs/PLAN.md`                                                                                 |
-| What is missing or unverified                                | `docs/NOT_DONE.md`                                                                             |
-| Make a video end to end                                      | `docs/PIPELINE.md`, `pipeline/`                                                                |
-| Tool list and schemas                                        | `apps/web/lib/ai/tool-defs.ts`                                                                 |
-| What a tool does                                             | `apps/web/lib/ai/executor.ts`, `apps/web/lib/agent-bridge/app-tools.ts`                        |
-| Edit operations                                              | `packages/edit-engine/src/operations.ts`                                                       |
-| Project and edit schemas                                     | `packages/project-format/src/`                                                                 |
-| Drawing                                                      | `packages/video-engine/src/compositor.ts`                                                      |
-| Export and validation                                        | `apps/web/lib/export/`                                                                         |
-| Frames from any source (recording, added clip, still, scene) | `apps/web/lib/media/source-frames.ts`                                                          |
-| Adding footage and title scenes                              | `apps/web/lib/editor/sources.ts`                                                               |
-| Editing styles and playbooks                                 | `apps/web/lib/ai/edit-styles.ts`, `docs/CREATOR_RESEARCH.md`, `docs/PRODUCT_VIDEO_RESEARCH.md` |
-| Agent bridge and security                                    | `apps/web/lib/agent-bridge/`, `docs/CLAUDE_CODE.md`                                            |
-| Recorder                                                     | `apps/desktop/src/main/`, `docs/DESKTOP_INPUT_AND_MEDIA.md`                                    |
+| Need                                                          | Look at                                                                                           |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| What to build next                                            | `docs/PLAN.md`                                                                                    |
+| What is missing or unverified                                 | `docs/NOT_DONE.md`                                                                                |
+| Make a video end to end                                       | `docs/PIPELINE.md`, `pipeline/`                                                                   |
+| Tool list and schemas                                         | `apps/web/lib/ai/tool-defs.ts`                                                                    |
+| What a tool does                                              | `apps/web/lib/ai/executor.ts`, `apps/web/lib/agent-bridge/app-tools.ts`                           |
+| Edit operations                                               | `packages/edit-engine/src/operations.ts`                                                          |
+| Project and edit schemas                                      | `packages/project-format/src/`                                                                    |
+| Drawing                                                       | `packages/video-engine/src/compositor.ts`                                                         |
+| Export and validation                                         | `apps/web/lib/export/`                                                                            |
+| Frames from any source (recording, added clip, still, scene)  | `apps/web/lib/media/source-frames.ts`                                                             |
+| Adding footage and title scenes                               | `apps/web/lib/editor/sources.ts`                                                                  |
+| Editing styles and playbooks                                  | `apps/web/lib/ai/edit-styles.ts`, `docs/CREATOR_RESEARCH.md`, `docs/PRODUCT_VIDEO_RESEARCH.md`    |
+| Agent bridge and security                                     | `apps/web/lib/agent-bridge/`, `docs/CLAUDE_CODE.md`                                               |
+| Recorder                                                      | `apps/desktop/src/main/`, `docs/DESKTOP_INPUT_AND_MEDIA.md`                                       |
+| Gaming story engine (design, roadmap)                         | `docs/GAMING_STORY_ENGINE.md`                                                                     |
+| Story toolchain (Blender, FFmpeg, Rhubarb, Piper, MCprep)     | `docs/STORY_TOOLS.md`, `scripts/install-story-tools.ps1`, `pipeline/story/`                       |
+| Story dev environment (setup, doctor, render profile, demo)   | `pnpm story:setup`, `pnpm story:doctor`, `pipeline/story/hardware.mjs`, `pipeline/story/demo.mjs` |
+| Gaming asset library (game profiles, registry, cast sheets)   | `docs/ASSET_LIBRARY.md`, `pnpm story:assets`, `pnpm story:showcase`, `pipeline/story/games/`      |
+| Script → storyboard → checks → animatic (`/storyboard`)       | `docs/STORYBOARD.md`, `pnpm story:board`, `pipeline/story/storyboard/`                            |
+| 3D animation: actions, IK, cameras, worlds, QA, scene renders | `docs/ANIMATION_ENGINE.md`, `pipeline/story/blender/engine/`                                      |
 
 ## Git
 

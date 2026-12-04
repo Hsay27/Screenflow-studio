@@ -95,6 +95,39 @@ plain-language summary. Update both when something here gets finished.
 - **`pipeline/frames.swift`.** It needs a Swift toolchain that matches the
   macOS SDK. Where it does not, use the `inspect_video_frames` tool.
 
+- **Gaming asset library, untested paths.**
+  - Roblox `rig_map` and `import_world` have not been run on a real Roblox
+    Studio export (that needs your Studio sign-in).
+  - Minecraft `import_world` has not been run on one of your worlds.
+  - `pnpm story:assets import` has not been run on an FBX from Mixamo or
+    another rigging tool. The GLB path was run on the Khronos models.
+
+- **Script to storyboard ([`STORYBOARD.md`](STORYBOARD.md)).**
+  - Tested on three example scripts (Minecraft, Roblox, generic adventure),
+    not on a wider set of real scripts. The rules-only draft needs the
+    Claude Code pass (`/storyboard`) to stage scenes well.
+  - Animatics and `--quality preview` have been rendered and looked at (the
+    three animation samples). `--quality final` runs the same code at 1080p
+    and 64 samples but has not been reviewed.
+  - Continuity across episodes is unit-tested (inventory, look, voice,
+    relationships). No real episode 2 has been written and rendered.
+  - Cameras avoid characters (in the schedule) and scenery (Blender rays and
+    a frame-coverage test in the director). Props hidden by scenery are not
+    detected.
+
+- **3D animation engine ([`ANIMATION_ENGINE.md`](ANIMATION_ENGINE.md)).**
+  - Clips are procedural keyframes, not motion capture. They read clearly
+    but are stiff next to hand animation. Mixamo clips are not wired in
+    (waiting on your yes or no).
+  - Verified on three ~25 s samples, one per game. Other environments
+    (fantasy courtyard, tactical, studio) have no doors, seats or ladders yet.
+  - A walk whose end is closer than 0.7 m to an obstacle is not routed round
+    it. Stage people on the open side; the QA reports a character inside
+    scenery.
+  - The QA is a set of measurements (ground gap, overlaps, bones, framing,
+    black or flat frames). It does not judge whether a pose looks natural.
+    Looking at the frames is still needed.
+
 ## Known rough edges
 
 - In dev mode a tab that was open while source files changed keeps stale
