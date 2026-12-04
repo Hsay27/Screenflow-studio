@@ -3,14 +3,15 @@
  * SeekHead) WITHOUT re-encoding, using Mediabunny's packet-copy conversion.
  * Falls back to the in-place Duration patch if remuxing is not possible.
  */
-import { rename, rm, stat } from 'node:fs/promises';
+import { open, rename, rm, stat } from 'node:fs/promises';
 import {
   ALL_FORMATS,
   Conversion,
   FilePathSource,
-  FilePathTarget,
   Input,
   Output,
+  StreamTarget,
+  type StreamTargetChunk,
   WebMOutputFormat,
 } from 'mediabunny';
 import { fixWebmDurationFile } from './webm-duration';
@@ -21,8 +22,21 @@ export type FinalizeMediaResult =
 
 export async function remuxToSeekableWebm(src: string, dst: string): Promise<number> {
   const input = new Input({ source: new FilePathSource(src), formats: ALL_FORMATS });
+  // Not FilePathTarget: it opens the file as soon as it is constructed and only
+  // closes it when the output finalizes, so a remux that gives up early leaves
+  // the handle to the garbage collector (an error since Node 24). Here we own
+  // the handle and always close it.
+  const file = await open(dst, 'w');
+  const writable = new WritableStream<StreamTargetChunk>({
+    write: async (chunk) => {
+      await file.write(chunk.data, 0, chunk.data.byteLength, chunk.position);
+    },
+  });
   try {
-    const output = new Output({ format: new WebMOutputFormat(), target: new FilePathTarget(dst) });
+    const output = new Output({
+      format: new WebMOutputFormat(),
+      target: new StreamTarget(writable, { chunked: true }),
+    });
     const conversion = await Conversion.init({ input, output, showWarnings: false });
     if (!conversion.isValid) {
       const reasons = conversion.discardedTracks
@@ -36,6 +50,7 @@ export async function remuxToSeekableWebm(src: string, dst: string): Promise<num
       );
     }
     await conversion.execute();
+    await file.close(); // fully written before it is read back
     const verify = new Input({ source: new FilePathSource(dst), formats: ALL_FORMATS });
     try {
       return (await verify.computeDuration()) * 1000;
@@ -43,6 +58,7 @@ export async function remuxToSeekableWebm(src: string, dst: string): Promise<num
       verify.dispose();
     }
   } finally {
+    await file.close().catch(() => {}); // no-op when already closed
     input.dispose();
   }
 }
