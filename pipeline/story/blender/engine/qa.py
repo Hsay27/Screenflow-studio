@@ -265,6 +265,14 @@ def framing(sc, spec, chars):
                         {"check": "framing", "shot": sh["id"], "who": s, "frame": f,
                          "message": f"{sh['id']}: {s} is out of the picture at frame {f}"})
                     break
+                if size in ("closeup", "extreme_closeup", "medium_close") and len(subjects) == 1 and c.get("preset") != "over_shoulder":
+                    # A close shot is about the face: the middle of the head must be well inside the frame.
+                    face = top - (top - base) * 0.06
+                    v_face = world_to_camera_view(sc, cam, face)
+                    if not (0.08 <= v_face.x <= 0.92 and 0.2 <= v_face.y <= 0.95 and v_face.z > 0):
+                        errors.append({"check": "framing", "shot": sh["id"], "who": s, "frame": f,
+                                       "message": f"{sh['id']}: {s}'s face is not in the close shot at frame {f}"})
+                        break
                 if not head_in and size not in ("extreme_closeup",) and c.get("preset") != "over_shoulder":
                     warnings.append({"check": "framing", "shot": sh["id"], "who": s, "frame": f,
                                      "message": f"{sh['id']}: {s}'s head is cut off at frame {f}"})

@@ -33,6 +33,7 @@
       "name": "Obby park with house",
       "aliases": ["obby", "park", "baseplate", "spawn", "course", "parkour", "lobby", "house"],
       "footsteps": "shared.sfx.footstep-stone",
+      "ambience": "shared.ambience.park",
       "center": [-0.56, 0, 0],
       "marks": {
         "spawn": {

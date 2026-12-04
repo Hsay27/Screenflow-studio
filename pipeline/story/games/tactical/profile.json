@@ -26,6 +26,7 @@
       "name": "Training compound",
       "aliases": ["compound", "base", "training ground", "range", "yard", "outpost"],
       "footsteps": "shared.sfx.footstep-stone",
+      "ambience": "shared.ambience.park",
       "center": [0, 0, 0],
       "marks": {
         "entry": {

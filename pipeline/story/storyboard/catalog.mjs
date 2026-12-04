@@ -8,7 +8,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LIB, castStatus, scan, sha256Text } from '../library/registry.mjs';
+import { sapiVoices } from '../../tts/sapi.mjs';
 import { SF_HOME } from '../tools.mjs';
+import { whisperAvailable } from '../voice/align.mjs';
+import { elevenBlocked } from '../voice/config.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 export const STORY_DIR = join(here, '..');
@@ -56,14 +59,28 @@ export function loadCatalog({ lib = LIB } = {}) {
   const cast = Object.fromEntries(
     Object.values(sheets).map((s) => [s.id, castStatus(s._text, lib)]),
   );
-  return catalogFrom({ assets, sheets, cast, profiles: loadProfiles(), voices: loadVoices() });
+  return catalogFrom({
+    assets,
+    sheets,
+    cast,
+    profiles: loadProfiles(),
+    voices: loadVoices(),
+    system: voiceSystem(),
+  });
 }
 
 /**
  * Build a catalog from parts. assets: {id: record}; sheets: {id: sheet};
  * cast: {id: castStatus}; profiles: {game: profile.json}; voices: {id: {speakers}}.
  */
-export function catalogFrom({ assets = {}, sheets = {}, cast = {}, profiles = {}, voices = {} }) {
+export function catalogFrom({
+  assets = {},
+  sheets = {},
+  cast = {},
+  profiles = {},
+  voices = {},
+  system = {},
+}) {
   const environments = {};
   for (const [game, p] of Object.entries(profiles))
     for (const [id, env] of Object.entries(p.environments ?? {})) {
@@ -77,7 +94,26 @@ export function catalogFrom({ assets = {}, sheets = {}, cast = {}, profiles = {}
   const clips = Object.keys(assets)
     .filter((id) => id.startsWith('shared.anim.'))
     .map((id) => id.slice('shared.anim.'.length));
-  return { assets, sheets, cast, profiles, voices, environments, clips };
+  return { assets, sheets, cast, profiles, voices, environments, clips, system };
+}
+
+/**
+ * What this machine can do for voices: installed Windows voices, whether
+ * ElevenLabs is switched on (paid), whether the forced aligner is installed.
+ */
+export function voiceSystem() {
+  let voices = [];
+  try {
+    voices = sapiVoices();
+  } catch {
+    voices = [];
+  }
+  return {
+    sapiVoices: voices,
+    paidAllowed: !elevenBlocked(),
+    aligner: whisperAvailable(),
+    exists: existsSync,
+  };
 }
 
 /** Can an asset be used in a story for `game`? (its games list, "*", or a profile it borrows from) */
@@ -135,6 +171,7 @@ export function describe(catalog, game) {
     lighting: kinds('lighting').map((id) => id.split('.').pop()),
     sfx: kinds('sfx'),
     music: kinds('music'),
+    ambience: kinds('ambience'),
     vfx: kinds('vfx'),
     voices: catalog.voices,
   };

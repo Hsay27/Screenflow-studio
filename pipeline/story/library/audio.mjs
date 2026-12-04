@@ -210,6 +210,183 @@ export const SFX = {
 
 // ----------------------------------------------------------------- music loops
 /** Chords as MIDI notes; each loop is 4 bars of 4 beats. */
+// Movement sounds added with the dialogue system: landing, cloth, doors, falls.
+Object.assign(SFX, {
+  land: {
+    desc: 'Feet landing after a jump or a drop',
+    make: (seed) => {
+      const b = buf(0.35);
+      add(b, 0, 0.35, (t) => Math.sin(2 * Math.PI * (55 + 60 * Math.exp(-25 * t)) * t), decay(14));
+      add(b, 0, 0.12, noise(seed, 'brown'), decay(35, 0.002));
+      return lowpass(b, 1400);
+    },
+  },
+  cloth: {
+    desc: 'Clothes rustling: sitting, standing, reaching',
+    make: (seed) => {
+      const b = buf(0.45);
+      const n = noise(seed, 'pink');
+      add(
+        b,
+        0,
+        0.45,
+        n,
+        (t) => Math.sin((Math.PI * t) / 0.45) ** 3 * (0.6 + 0.4 * Math.sin(60 * t)),
+      );
+      return highpass(lowpass(b, 5000), 900);
+    },
+  },
+  'door-creak': {
+    desc: 'A wooden door creaking open',
+    make: (seed) => {
+      const b = buf(0.9);
+      const r = rng(seed);
+      add(
+        b,
+        0,
+        0.9,
+        (t) => {
+          const f = 380 + 260 * Math.sin(2.4 * t) + 40 * Math.sin(37 * t);
+          return Math.sign(Math.sin(2 * Math.PI * f * t)) * 0.4 + 0.15 * (r() * 2 - 1);
+        },
+        (t) => Math.min(1, t / 0.08) * Math.exp(-2.2 * t) * (0.5 + 0.5 * Math.sin(90 * t) ** 2),
+      );
+      return highpass(lowpass(b, 2800), 250);
+    },
+  },
+  thud: {
+    desc: 'A body hitting the ground',
+    make: (seed) => {
+      const b = buf(0.7);
+      add(b, 0, 0.7, (t) => Math.sin(2 * Math.PI * (38 + 70 * Math.exp(-14 * t)) * t), decay(6));
+      add(b, 0, 0.25, noise(seed, 'brown'), decay(18, 0.003));
+      add(b, 0.06, 0.2, noise(seed + 1, 'pink'), decay(30, 0.002));
+      return lowpass(b, 1800);
+    },
+  },
+});
+
+// ----------------------------------------------------------------- ambience (seamless loops)
+function loopFade(b, sec = 0.5) {
+  // Crossfade the end into the start so the loop has no seam.
+  const n = Math.round(sec * SR);
+  for (let i = 0; i < n; i++) {
+    const k = i / n;
+    b[i] = b[i] * k + b[b.length - n + i] * (1 - k);
+  }
+  return b.subarray(0, b.length - n);
+}
+
+function wind(b, seed, level = 0.5, lp = 600) {
+  const w = new Float32Array(b.length);
+  const n = noise(seed, 'pink');
+  for (let i = 0; i < w.length; i++) {
+    const t = i / SR;
+    w[i] = n() * (0.55 + 0.3 * Math.sin(0.7 * t) + 0.15 * Math.sin(1.9 * t + 1));
+  }
+  lowpass(w, lp);
+  for (let i = 0; i < b.length; i++) b[i] += w[i] * level;
+}
+
+function birds(b, seed, count, level = 0.25) {
+  const r = rng(seed);
+  for (let k = 0; k < count; k++) {
+    const t0 = 0.3 + r() * (b.length / SR - 1.2);
+    const f0 = 2600 + r() * 1800;
+    const notes = 2 + Math.floor(r() * 4);
+    for (let j = 0; j < notes; j++) {
+      const d = 0.06 + r() * 0.06;
+      const sweep = (r() - 0.3) * 1400;
+      add(
+        b,
+        t0 + j * (d + 0.03),
+        d,
+        (t) => level * Math.sin(2 * Math.PI * (f0 + (sweep * t) / d) * t),
+        (t) => Math.sin((Math.PI * t) / d) ** 2,
+      );
+    }
+  }
+}
+
+export const AMBIENCE = {
+  meadow: {
+    desc: 'Open air by day: soft wind and birds',
+    make: (seed) => {
+      const b = buf(12.5);
+      wind(b, seed, 0.6, 500);
+      birds(b, seed + 3, 9, 0.18);
+      return b;
+    },
+  },
+  park: {
+    desc: 'A quiet park: light wind, distant birds',
+    make: (seed) => {
+      const b = buf(12.5);
+      wind(b, seed, 0.45, 700);
+      birds(b, seed + 5, 4, 0.08);
+      return b;
+    },
+  },
+  night: {
+    desc: 'Night outdoors: crickets and a faint breeze',
+    make: (seed) => {
+      const b = buf(10.5);
+      wind(b, seed, 0.18, 400);
+      const r = rng(seed + 9);
+      for (let c = 0; c < 3; c++) {
+        const f = 4200 + c * 380 + r() * 200;
+        const phase = r();
+        for (let t0 = phase; t0 < b.length / SR - 0.3; t0 += 0.42 + r() * 0.25)
+          for (let p = 0; p < 3; p++)
+            add(
+              b,
+              t0 + p * 0.045,
+              0.03,
+              (t) => (0.07 / (c + 1)) * Math.sin(2 * Math.PI * f * t),
+              (t) => Math.sin((Math.PI * t) / 0.03),
+            );
+      }
+      return b;
+    },
+  },
+  rain: {
+    desc: 'Steady rain with drops',
+    make: (seed) => {
+      const b = buf(10.5);
+      const n = noise(seed, 'white');
+      const h = new Float32Array(b.length);
+      for (let i = 0; i < h.length; i++) h[i] = n() * 0.5;
+      highpass(lowpass(h, 7000), 600);
+      for (let i = 0; i < b.length; i++) b[i] += h[i];
+      const r = rng(seed + 2);
+      for (let k = 0; k < 260; k++)
+        add(b, r() * (b.length / SR - 0.05), 0.03, noise(seed + k, 'pink'), decay(160, 0.001));
+      wind(b, seed + 1, 0.2, 400);
+      return b;
+    },
+  },
+  indoor: {
+    desc: 'Room tone: a quiet inside space',
+    make: (seed) => {
+      const b = buf(8.5);
+      const n = noise(seed, 'brown');
+      for (let i = 0; i < b.length; i++) b[i] = n() * 0.4;
+      add(
+        b,
+        0,
+        8.5,
+        (t) => 0.02 * Math.sin(2 * Math.PI * 60 * t),
+        () => 1,
+      );
+      return lowpass(b, 300);
+    },
+  },
+};
+
+export function makeAmbience(name, seed = 7) {
+  return normalize(loopFade(AMBIENCE[name].make(seed)), 0.5);
+}
+
 export const MUSIC = {
   'calm-loop': {
     desc: 'Calm, friendly loop for exploring and talking',

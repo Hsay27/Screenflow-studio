@@ -12,7 +12,7 @@ import math
 import bpy
 from mathutils import Matrix
 
-from engine import bonemap, faces, geo, importers, library, mats, presets, rig, stage, vfx
+from engine import bonemap, faces, geo, importers, library, mats, mouths, presets, rig, stage, vfx
 from engine.adapters import Recipe
 
 S = 0.28  # one stud in metres
@@ -89,12 +89,24 @@ LOOKS = {
 }
 
 
-def _face(prefix, head_bone, head_center_z, M_eyes, parts):
+def _face(prefix, head_bone, head_center_z, M_eyes, parts, mouth="bones"):
     u = 1.2 * S / 8
     fm = {"eye_white": plastic("#141414"), "pupil": plastic("#ffffff"), "brow": plastic(M_eyes), "mouth": plastic("#141414")}
-    fb, fp = faces.face_parts(head_bone, -0.6 * S, (0, head_center_z * S), u, fm, prefix,
+    which = ("eyes", "brows", "mouth") if mouth == "bones" else ("eyes", "brows")
+    fb, fp = faces.face_parts(head_bone, -0.6 * S, (0, head_center_z * S), u, fm, prefix, parts=which,
                               eye_gap=1.6, eye_z=0.3, brow_z=1.6, mouth_z=-1.6)
     return fb, fp, u
+
+
+def _mouth(prefix, look, arm, head_center_z, u, collection):
+    """look["mouth"] = "texture" (a decal mouth swapped per sound, like Roblox
+    faces) or "shapekeys"; the default "bones" mouth is part of the face."""
+    kind = look.get("mouth", "bones")
+    if kind == "bones":
+        return None
+    build = mouths.build_texture_mouth if kind == "texture" else mouths.build_shapekey_mouth
+    obj = build(prefix, arm, "Head", (0, head_center_z * S - 1.6 * u), -0.6 * S, u, collection)
+    return {"kind": kind, "object": obj.name, "preset": "simple"}
 
 
 def _accessories(prefix, look, collection, head_z, torso_top, torso_d=1.0):
@@ -154,13 +166,14 @@ def r15(prefix, look, collection=None):
               {"name": f"{side}UpperLeg", "head": s((lx, 0, 2.0)), "tail": s((lx, 0, 1.15)), "parent": "LowerTorso"},
               {"name": f"{side}LowerLeg", "head": s((lx, 0, 1.15)), "tail": s((lx, 0, 0.3)), "parent": f"{side}UpperLeg"},
               {"name": f"{side}Foot", "head": s((lx, 0, 0.3)), "tail": s((lx, -0.5, 0.3)), "parent": f"{side}LowerLeg"}]
-    fb, fp, u = _face(prefix, "Head", 4.6, L["hair"], P)
+    fb, fp, u = _face(prefix, "Head", 4.6, L["hair"], P, L.get("mouth", "bones"))
     B += fb
     P += fp
     acc = _accessories(prefix, L, collection, 4.6, 4.0)
     P += [(o, {"head": "Head", "chest": "UpperTorso"}[b]) for o, b in acc]
     arm, mesh = rig.build(prefix, B, P, collection)
     return {"armature": arm, "mesh": mesh, "bone_map": dict(bonemap.R15), "height": 5.2 * S, "face_unit": u, "facing": 0.0,
+            "mouth": _mouth(prefix, L, arm, 4.6, u, collection),
             "grip": {"bone": "RightHand", "at": s((-1.5, -0.1, 2.1))}, "type": "r15"}
 
 
@@ -185,13 +198,14 @@ def r6(prefix, look, collection=None):
     for side, x in (("Left", 1.5), ("Right", -1.5)):
         B += [{"name": f"{side} Arm", "head": s((x, 0, 3.75)), "tail": s((x, 0, 2.0)), "parent": "Torso"},
               {"name": f"{side} Leg", "head": s((x / 3, 0, 2.0)), "tail": s((x / 3, 0, 0.05)), "parent": "Torso"}]
-    fb, fp, u = _face(prefix, "Head", 4.6, L["hair"], P)
+    fb, fp, u = _face(prefix, "Head", 4.6, L["hair"], P, L.get("mouth", "bones"))
     B += fb
     P += fp
     acc = _accessories(prefix, L, collection, 4.6, 4.0)
     P += [(o, {"head": "Head", "chest": "Torso"}[b]) for o, b in acc]
     arm, mesh = rig.build(prefix, B, P, collection)
     return {"armature": arm, "mesh": mesh, "bone_map": dict(bonemap.R6), "height": 5.2 * S, "face_unit": u, "facing": 0.0,
+            "mouth": _mouth(prefix, L, arm, 4.6, u, collection),
             "grip": {"bone": "Right Arm", "at": s((-1.5, -0.1, 2.1))}, "type": "r6"}
 
 
@@ -350,7 +364,8 @@ def recipes(ctx):
 
 def rig_record(ch):
     return {"skeleton": "canonical-humanoid", "type": ch["type"], "bones": ch["bone_map"], "faceBones": faces.FACE_BONES,
-            "height": ch["height"], "faceUnit": ch["face_unit"], "facing": 0.0, "grip": ch["grip"], "stud": S}
+            "height": ch["height"], "faceUnit": ch["face_unit"], "facing": 0.0, "grip": ch["grip"], "stud": S,
+            **({"mouth": ch["mouth"]} if ch.get("mouth") else {})}
 
 
 def build_character(sheet, ctx):

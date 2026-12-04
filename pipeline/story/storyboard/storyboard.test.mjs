@@ -569,6 +569,7 @@ test('the three example stories draft cleanly enough to check (refined boards ar
     'minecraft-race-to-the-lookout',
     'roblox-obby-rematch',
     'generic-lantern-night',
+    'generic-firefly-count',
   ]) {
     const text = readFileSync(join(here, '..', 'stories', `${f}.md`), 'utf8');
     const { storyboard: sb } = draft(text, cat, { path: `${f}.md` });
@@ -841,5 +842,126 @@ test('looping music gets its own input per use; effects share one input', () => 
       ['hit.wav', false, 2],
       ['m.wav', true, 1],
     ],
+  );
+});
+
+// ----------------------------------------------------------------- dialogue (phase 3)
+test('a direction in a line becomes beat.direction; the words stay exactly as written', () => {
+  const cat = fakeCatalog();
+  const { storyboard: sb } = draft(
+    `# T
+Game: Generic
+
+## Scene 1: The backyard
+
+MIRA: (whispering) Shh. Don't move.
+SAM: (scared, slowly) Is it still there?
+`,
+    cat,
+    { path: 't.md' },
+  );
+  const [a, b] = beatsOf(sb);
+  assert.equal(a.direction, 'whispering');
+  assert.equal(a.text, "Shh. Don't move.");
+  assert.equal(b.emotion, 'scared');
+  assert.equal(b.direction, 'scared, slowly');
+});
+
+test('measured words drive heads and listeners; captions carry the words on the voice clock', () => {
+  const cat = fakeCatalog();
+  const sb = readBoard('generic-firefly-count');
+  const beat = (id) => sb.scenes[0].shots.flatMap((x) => x.beats).find((x) => x.id === id);
+  const lineOf = (id, words) => ({
+    seconds: 2.2,
+    file: `${id}.wav`,
+    words,
+    cues: [{ start: 0, value: 'X' }],
+  });
+  const lines = {
+    [beat('s1.sh2.b1').id]: lineOf('s1.sh2.b1', [
+      { text: 'Sam!', start: 60, end: 400 },
+      { text: 'The', start: 600, end: 700 },
+      { text: 'fireflies', start: 700, end: 1200 },
+      { text: 'are', start: 1200, end: 1300 },
+      { text: 'back.', start: 1300, end: 1700 },
+    ]),
+    [beat('s1.sh5.b1').id]: lineOf('s1.sh5.b1', [
+      { text: 'Mira,', start: 60, end: 400 },
+      { text: 'is', start: 400, end: 500 },
+      { text: 'it', start: 500, end: 600 },
+      { text: 'still', start: 600, end: 900 },
+      { text: 'there?', start: 900, end: 1500 },
+    ]),
+  };
+  const plan = schedule(sb, cat, { fps: 24, lines });
+  const s = plan.scenes[0];
+  // Stressed words dip the speaker's head; a question tilts it.
+  assert.ok(s.tracks.mira.add.some(([c]) => c === 'emphasis'));
+  assert.ok(s.tracks.sam.add.some(([c]) => c === 'head_tilt'));
+  // The listener nods at the end of a statement and mirrors a happy line.
+  assert.ok(s.tracks.sam.add.some(([c]) => c === 'small_nod'));
+  assert.ok(s.tracks.sam.expressions.some(([, e]) => e === 'happy'));
+  // Captions and voice share one clock.
+  const cap = s.captions.find((c) => c.beat === 's1.sh2.b1');
+  const voice = s.audio.find((a) => a.beat === 's1.sh2.b1');
+  assert.equal(cap.audioAt, Math.round(voice.at * 1e4) / 1e4);
+  assert.equal(cap.words.length, 5);
+  assert.equal(voice.speaker, 'mira');
+  // Night-time and backyard ambience; sitting rustles.
+  assert.equal(s.ambience.id, 'shared.ambience.meadow');
+  assert.ok(s.audio.some((a) => a.id === 'shared.sfx.cloth'));
+});
+
+test('a single on someone speaking is shot from the side they talk to, on the audience side', () => {
+  const cat = fakeCatalog();
+  const sb = readBoard('generic-firefly-count');
+  const s = schedule(sb, cat, { fps: 24 }).scenes[0];
+  const sh = s.shots.find((x) => x.id === 's1.sh4'); // Mira's whispered line, a medium close single
+  const mira = sb.scenes[0].cast.find((c) => c.character === 'mira').at;
+  const look = (Math.atan2(3 - mira[1], -3 - mira[0]) * 180) / Math.PI + 90; // towards Sam on the bench
+  const diff = ((((sh.camera.azim - look) % 360) + 540) % 360) - 180;
+  assert.ok(
+    Math.abs(Math.abs(diff) - 35) < 1,
+    `camera ${sh.camera.azim}°, look ${look.toFixed(1)}°`,
+  );
+  assert.ok(
+    Math.cos((sh.camera.azim * Math.PI) / 180) > 0,
+    'the camera is on the audience (-Y) side',
+  );
+});
+
+test('voice checks: ElevenLabs off, missing recordings, voices that are not installed', () => {
+  const sb = readBoard('generic-firefly-count');
+  const sys = {
+    sapiVoices: [{ name: 'Microsoft Zira Desktop', culture: 'en-US' }],
+    paidAllowed: false,
+    aligner: true,
+    exists: () => false,
+  };
+  const cat = { ...fakeCatalog(), system: sys };
+  // Sam is written for ElevenLabs with a local fallback: a note, no error.
+  let r = preflight(sb, cat);
+  assert.deepEqual(r.errors, [], formatReport(r));
+  assert.ok(r.infos.some((i) => i.code === 'paid-voice-off'));
+  // Without a fallback the render must not start.
+  const noFallback = structuredClone(sb);
+  delete noFallback.characters.find((c) => c.id === 'sam').voice.fallback;
+  assert.ok(codes(preflight(noFallback, cat)).includes('paid-voice-off'));
+  assert.ok(preflight(noFallback, cat).errors.some((e) => e.code === 'paid-voice-off'));
+  // Switched on, ElevenLabs itself is used (no note).
+  r = preflight(sb, { ...cat, system: { ...sys, paidAllowed: true } });
+  assert.ok(!r.infos.some((i) => i.code === 'paid-voice-off'));
+  // A Windows voice that is not installed.
+  const hazel = structuredClone(sb);
+  hazel.characters.find((c) => c.id === 'mira').voice.voice = 'Microsoft David Desktop';
+  assert.ok(preflight(hazel, cat).errors.some((e) => e.code === 'voice-missing'));
+  // Recordings: every line needs its take.
+  const takes = structuredClone(sb);
+  takes.characters.find((c) => c.id === 'mira').voice = { engine: 'recording', takes: 'C:/takes' };
+  const missing = preflight(takes, cat).errors.filter((e) => e.code === 'take-missing');
+  assert.equal(missing.length, 3, 'Mira has three lines');
+  // No aligner: Piper timings would be estimated.
+  assert.ok(
+    codes(preflight(sb, { ...cat, system: { ...sys, aligner: false } })).includes('no-aligner'),
   );
 });

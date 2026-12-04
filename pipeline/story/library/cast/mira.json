@@ -2,7 +2,7 @@
   "id": "mira",
   "game": "generic",
   "name": "Mira",
-  "description": "Energetic explorer in a teal jacket and dark trousers. Procedural figure on the canonical skeleton, long hair, animated face.",
+  "description": "Energetic explorer in a teal jacket and dark trousers. Procedural figure on the canonical skeleton, long hair, a pixel mouth texture swapped for lip sync.",
   "personality": "Bold, playful, always first up the ladder.",
   "source": {
     "procedural": "mannequin",
@@ -17,9 +17,14 @@
       "hands": "#f0c7a4",
       "eyes": "#1d3b2a",
       "hair": "#7a3b1c"
-    }
+    },
+    "mouth": "texture"
   },
   "props": {},
-  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 33 },
+  "voice": {
+    "engine": "piper",
+    "model": "voice-libritts",
+    "speaker": 33
+  },
   "tags": ["hero"]
 }

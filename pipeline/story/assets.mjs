@@ -20,7 +20,15 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROFILE_PATH, chooseProfile, inspect as inspectHardware } from './hardware.mjs';
-import { MUSIC, SFX, makeMusic, makeSfx, writeWav } from './library/audio.mjs';
+import {
+  AMBIENCE,
+  MUSIC,
+  SFX,
+  makeAmbience,
+  makeMusic,
+  makeSfx,
+  writeWav,
+} from './library/audio.mjs';
 import {
   LIB,
   SF_HOME,
@@ -139,6 +147,10 @@ export function buildAudio(force = false) {
   };
   for (const [k, s] of Object.entries(SFX))
     save(`shared.sfx.${k}`, 'sfx', `SFX: ${k}`, s.desc, makeSfx(k));
+  for (const [k, a] of Object.entries(AMBIENCE))
+    save(`shared.ambience.${k}`, 'ambience', `Ambience: ${k}`, a.desc, makeAmbience(k), {
+      ambience: { loop: true },
+    });
   for (const [k, m] of Object.entries(MUSIC)) {
     const out = makeMusic(k);
     save(`shared.music.${k}`, 'music', `Music: ${k}`, m.desc, out.samples, {

@@ -49,6 +49,17 @@ $tools = @(
       @{ url = "$hf/libritts_r/medium/en_US-libritts_r-medium.onnx"; sha256 = '10bb85e071d616fcf4071f369f1799d0491492ab3c5d552ec19fb548fac13195' },
       @{ url = "$hf/libritts_r/medium/en_US-libritts_r-medium.onnx.json"; sha256 = 'b471dc60d2d8335e819c393d196d6fbf792817f40051257b269878505bc9afb3' })
     license = 'Voice trained on LibriTTS-R, CC BY 4.0: commercial use allowed with credit ("Voices: LibriTTS-R, CC BY 4.0").' },
+  # Forced alignment: whisper.cpp times the words of any recording (Piper,
+  # your own takes), and pipeline/story/voice/align.mjs matches them to the
+  # script. CPU build; the multilingual base model also covers non-English lines.
+  @{ id = 'whisper'; version = 'b5907'; kind = 'zip'; exe = 'whisper-cli.exe'
+    url = 'https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip'
+    sha256 = 'ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b'
+    license = 'MIT (whisper.cpp). Runs offline; nothing is uploaded.' },
+  @{ id = 'whisper-model'; version = 'ggml-base (multilingual)'; kind = 'files'
+    files = @(
+      @{ url = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin'; sha256 = '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe' })
+    license = 'MIT (OpenAI Whisper weights, converted by whisper.cpp).' },
   @{ id = 'mcprep'; version = '3.6.3'; kind = 'blender-addon'; module = 'MCprep_addon'
     url = 'https://github.com/Moo-Ack-Productions/MCprep/releases/download/3.6.3/MCprep_addon_3.6.3.zip'
     sha256 = '8141c5ac003d14d90170a86f0313fb5938dbe171ac5085a65ebe638ec914030e'

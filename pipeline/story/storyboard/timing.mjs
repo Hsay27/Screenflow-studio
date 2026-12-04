@@ -39,6 +39,26 @@ const yawTo = (from, to) => (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180)
 const round = (v, k = 3) => Math.round(v * 10 ** k) / 10 ** k;
 const r3 = (p) => p.map((v) => round(v));
 
+/**
+ * The background sound of a scene: its own `ambience` ("none" for silence),
+ * else rain when it rains, crickets at night outdoors, else the environment's.
+ */
+export function ambienceFor(scene, env) {
+  if (scene.ambience === 'none') return null;
+  if (scene.ambience) return { id: scene.ambience, volume: 0.18 };
+  const w = scene.world ?? {};
+  const weather = [].concat(w.weather ?? []);
+  if (weather.includes('rain')) return { id: 'shared.ambience.rain', volume: 0.22 };
+  const hour = typeof (w.hourEnd ?? w.hour) === 'number' ? (w.hourEnd ?? w.hour) : null;
+  const night =
+    scene.lighting === 'night' ||
+    scene.timeOfDay === 'night' ||
+    (hour != null && (hour >= 20 || hour < 5));
+  if (night && env?.outdoor !== false && env?.ambience !== 'shared.ambience.indoor')
+    return { id: 'shared.ambience.night', volume: 0.2 };
+  return env?.ambience ? { id: env.ambience, volume: 0.16 } : null;
+}
+
 /** The handle on the inside face of a door: the outside handle mirrored through the door. */
 export function doorHandleInside(D) {
   if (!D.back) return D.handle;
@@ -484,6 +504,7 @@ export function schedule(sb, catalog, { fps = 24, lines = {} } = {}) {
     const doors = [];
     const appear = [];
     const beatStart = {}; // beat id -> scene-local frame
+    const addressedBy = new Map(); // dialogue beat -> who the speaker talks to
     const pickedUp = {}; // item -> frame it leaves the ground
     const removed = {}; // prop id -> frame it is mined away
     let frame = 1; // scene-local, 1-based
@@ -638,6 +659,7 @@ export function schedule(sb, catalog, { fps = 24, lines = {} } = {}) {
                   }
                 }
                 sfx('shared.sfx.whoosh', f0 + C(6), 0.6);
+                sfx('shared.sfx.land', f0 + C(20), 0.55);
                 break;
               }
               case 'fall': {
@@ -664,7 +686,7 @@ export function schedule(sb, catalog, { fps = 24, lines = {} } = {}) {
                 t.moves.push([f0, fl, r3(from), r3(p.to), 'fall']);
                 segs(a.who).push([f0, fl, 'fall', {}]);
                 t.full.push(['land', fl - 1, fl - 1 + C(16)]);
-                sfx('shared.sfx.impact', fl, 0.5);
+                sfx('shared.sfx.land', fl, 0.7);
                 world.pos.set(a.who, [...p.to]);
                 break;
               }
@@ -699,11 +721,13 @@ export function schedule(sb, catalog, { fps = 24, lines = {} } = {}) {
                 open.set(a.who, [s1 + C(22), null, 'sit', {}]);
                 world.pos.set(a.who, [...S.at]);
                 world.state.set(a.who, { kind: 'sit', seat: S });
+                sfx('shared.sfx.cloth', s1 + C(8), 0.45);
                 break;
               }
               case 'stand_up': {
                 const st = world.state.get(a.who);
                 t.full.push(['stand_up', f0, f0 + C(24)]);
+                sfx('shared.sfx.cloth', f0 + C(4), 0.45);
                 if (st?.kind === 'sit') {
                   const S = st.seat;
                   t.keys.push([f0 + 2, [...S.at]], [f0 + C(18), [...S.front]]);
@@ -727,11 +751,12 @@ export function schedule(sb, catalog, { fps = 24, lines = {} } = {}) {
                 open.set(a.who, [f0 + C(30), null, 'lie', {}]);
                 world.state.set(a.who, { kind: 'lie' });
                 t.expressions.push([f0, a.emotion ?? 'surprised']);
-                sfx('shared.sfx.impact', f0 + C(22), 0.7);
+                sfx('shared.sfx.thud', f0 + C(22), 0.8);
                 break;
               }
               case 'get_up': {
                 t.full.push(['get_up', f0, f0 + C(40)]);
+                sfx('shared.sfx.cloth', f0 + C(10), 0.5);
                 const seg = open.get(a.who);
                 if (seg && seg[2] === 'lie') {
                   seg[1] = f0 + C(36);
@@ -888,7 +913,8 @@ export function schedule(sb, catalog, { fps = 24, lines = {} } = {}) {
                   angle: a.do === 'open_door' ? (p.inside ? -D.open : D.open) : 0,
                   frames: 16,
                 });
-                sfx('shared.sfx.click', swing, 0.7);
+                sfx('shared.sfx.click', swing - C(4), 0.5);
+                sfx('shared.sfx.door-creak', swing, 0.6);
                 break;
               }
               default: {
@@ -928,6 +954,27 @@ export function schedule(sb, catalog, { fps = 24, lines = {} } = {}) {
             t.upper.push(['talk', start, lineEnd]);
           if (line?.cues)
             t.lines.push({ start: start + F(0.05), cues: line.cues, emotion: b.emotion ?? null });
+          // The words move the head: a dip on stressed words, a tilt on a question.
+          const wordFrame = (w) => start + F(0.05 + w.start / 1000);
+          if (line?.words?.length) {
+            let lastNod = -Infinity;
+            for (const w of line.words) {
+              const f = wordFrame(w);
+              const bare = w.text.replace(/[^\p{L}\p{N}]/gu, '');
+              if ((bare.length >= 6 || /!$/.test(w.text)) && f - lastNod > F(0.8)) {
+                t.add.push(['emphasis', f, f + C(10), { fade: 2, weight: 0.8 }]);
+                lastNod = f;
+              }
+            }
+            const q = line.words.findLast((w) => /\?["”’)]*$/.test(w.text));
+            if (q)
+              t.add.push([
+                'head_tilt',
+                Math.max(start, wordFrame(q) - C(8)),
+                Math.min(lineEnd + C(10), wordFrame(q) + C(30)),
+                { fade: 6 },
+              ]);
+          }
           // The speaker talks to someone: who they address (a talk target) or the nearest other.
           const sp = world.pos.get(b.character);
           const addressed = (b.actions ?? []).find(
@@ -942,28 +989,55 @@ export function schedule(sb, catalog, { fps = 24, lines = {} } = {}) {
             typeof addressed === 'string' && world.pos.has(addressed) ? addressed : others[0]?.[0];
           if (listener && !moving(b.character, start, lineEnd))
             t.look.push([start, lineEnd, listener]);
-          // Everyone near turns their head to the speaker and listens.
+          if (listener) addressedBy.set(b.id, listener);
+          // Everyone near turns their head to the speaker and listens, nods at
+          // the end of a statement and mirrors a strong feeling on their face.
+          const sentenceEnds = (line?.words ?? []).filter((w) => /[.!]["”’)]*$/.test(w.text));
           for (const [id] of others) {
             if (moving(id, start, lineEnd) || world.state.get(id)?.kind === 'lie') continue;
             const o = track(id);
             o.look.push([start + F(0.2), lineEnd + F(0.3), b.character]);
             if (!upperBusy(id, start, lineEnd) && speech > 1.2)
               o.upper.push(['listen', start, lineEnd, { fade: 8 }]);
+            for (const w of sentenceEnds) {
+              const f = start + F(0.05 + w.end / 1000) + C(3);
+              if (f < lineEnd + C(12))
+                o.add.push(['small_nod', f, f + C(18), { fade: 3, weight: 0.8 }]);
+            }
+            const react = {
+              surprised: 'surprised',
+              scared: 'surprised',
+              happy: 'happy',
+              sad: 'sad',
+              angry: 'sad',
+            }[b.emotion];
+            if (react) {
+              o.expressions.push([start + F(0.4), react]);
+              o.expressions.push([lineEnd + F(0.6), 'neutral']);
+            }
           }
         }
         if (b.text) {
+          // The voice and its subtitle words share one clock: audioAt.
+          const audioAt = offset + (start - 1 + F(0.05)) / fps;
           captions.push({
+            beat: b.id,
             text: b.text,
             speaker: b.character ?? 'narrator',
             start,
             end: Math.max(start + F(1), start + F(speech) + 6),
+            audioAt: round(audioAt, 4),
+            endAt: round(offset + (end - 1) / fps, 4),
+            words: line?.words ?? null,
           });
           if (line?.file)
             audio.push({
               file: line.file,
-              at: offset + (start - 1 + F(0.05)) / fps,
+              at: audioAt,
               volume: 1.0,
               voice: true,
+              beat: b.id,
+              speaker: b.character ?? 'narrator',
             });
         }
         for (const s of b.sfx ?? [])
@@ -999,6 +1073,23 @@ export function schedule(sb, catalog, { fps = 24, lines = {} } = {}) {
             ),
             1,
           );
+          // A single on someone talking to someone: framed from the side they look
+          // to (shot / reverse shot), on the audience side of the line between them.
+          const talkingTo =
+            b.kind === 'dialogue' && subjIds.length === 1 && b.character === subjIds[0]
+              ? addressedBy.get(b.id)
+              : null;
+          if (
+            talkingTo &&
+            typeof camIn.angle !== 'number' &&
+            !camIn.world &&
+            !BODY_CAMERAS.has(camIn.preset)
+          ) {
+            const look = yawTo(world.pos.get(b.character), world.pos.get(talkingTo));
+            const off = Math.max(20, Math.abs(ANGLES[camIn.angle ?? 'front'] ?? 0) || 25);
+            const side = (az) => Math.cos((az * Math.PI) / 180); // larger: nearer the audience (-Y)
+            cam.azim = round(side(look + off) >= side(look - off) ? look + off : look - off, 1);
+          }
           // Nobody may stand between the camera and its subject (or hide one of
           // a group), as the shot opens or once its first beat has played:
           // turn the camera round the subject until the view is clear.
@@ -1094,6 +1185,7 @@ export function schedule(sb, catalog, { fps = 24, lines = {} } = {}) {
       captions,
       vfx,
       music: scene.music ?? null,
+      ambience: ambienceFor(scene, world.env),
       audio,
     });
     offset += frames / fps;

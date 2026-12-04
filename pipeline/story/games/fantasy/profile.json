@@ -26,6 +26,7 @@
       "name": "Castle courtyard",
       "aliases": ["courtyard", "castle", "keep", "fortress", "yard", "gate", "well", "ruins"],
       "footsteps": "shared.sfx.footstep-stone",
+      "ambience": "shared.ambience.meadow",
       "center": [0, 0, 0],
       "marks": {
         "gate": {

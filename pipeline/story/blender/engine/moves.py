@@ -526,10 +526,30 @@ def tense(frames=48):
     return _c("tense", frames, t, loop=True, layer="add", additive=True, emotion="angry")
 
 
+# ---- talking and listening: small additive head moves placed on the words (storyboard/timing.mjs)
+def emphasis(frames=10):
+    """A stressed word: the head dips and comes back, the chest follows a little."""
+    t = {"head": _k((0, (0, 0, 0)), (3, (7, 0, 0)), (frames, (0, 0, 0))),
+         "chest": _k((0, (0, 0, 0)), (3, (2, 0, 0)), (frames, (0, 0, 0)))}
+    return _c("emphasis", frames, t, layer="add", additive=True)
+
+
+def head_tilt(frames=30):
+    """A question: the head tilts to one side and stays while the line ends."""
+    t = {"head": _k((0, (0, 0, 0)), (6, (-2, 9, 0)), (frames - 6, (-2, 9, 0)), (frames, (0, 0, 0)))}
+    return _c("head_tilt", frames, t, layer="add", additive=True)
+
+
+def small_nod(frames=18):
+    """A listener agreeing: two short nods, added on top of listening."""
+    t = {"head": _k((0, (0, 0, 0)), (4, (9, 0, 0)), (8, (1, 0, 0)), (12, (6, 0, 0)), (frames, (0, 0, 0)))}
+    return _c("small_nod", frames, t, layer="add", additive=True)
+
+
 ALL = {f.__name__: f for f in (
     sprint, fall, land, climb, sit_down, sit, stand_up, listen, look_around, nod, shake_head, shrug, beckon, clap,
     facepalm, cross_arms, hands_on_hips, pick_up, carry, drop, give, take, place, mine, open_door, push, punch, kick,
-    block, hit_react, knockdown, lie, get_up, cower, startle, slump, bounce, tense,
+    block, hit_react, knockdown, lie, get_up, cower, startle, slump, bounce, tense, emphasis, head_tilt, small_nod,
 )}
 ALL["punch_left"] = lambda: mirror(punch(), "punch_left")
 

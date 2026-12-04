@@ -1,0 +1,284 @@
+{
+  "schema": "screenflow.storyboard",
+  "version": 1,
+  "id": "lamp-check",
+  "title": "Lamp Check",
+  "logline": "A short test episode: two scenes, two voices, one join between them.",
+  "game": "generic",
+  "format": "episode",
+  "aspect": "16:9",
+  "source": {
+    "path": "pipeline/story/stories/e2e-lamp-check.md",
+    "sha256": "5f45da2a590c6791d69d172f6cc76f948e30e5d3db2f1c37948fb1106549f63c",
+    "lines": 27
+  },
+  "plan": {
+    "interpreter": "claude-code",
+    "draftedAt": "2026-12-04T14:38:00.931Z",
+    "revisions": [
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T14:38:01.034Z",
+        "note": "End-to-end test episode: one two-shot per scene, Mira on Windows speech and Sam on Piper; Sam waves to end scene 1 and Mira looks around to open scene 2, so the join (later, at night) has room for a dip to black."
+      }
+    ],
+    "notes": []
+  },
+  "characters": [
+    {
+      "id": "mira",
+      "name": "Mira",
+      "cast": "cast.mira",
+      "personality": "bold, playful, always first up the ladder",
+      "appearance": {
+        "summary": "Energetic explorer in a teal jacket and dark trousers. Procedural figure on the canonical skeleton, long hair, a pixel mouth texture swapped for lip sync.",
+        "version": 2,
+        "sheetSha256": "9c77f3f186f32f44c7c2bf7b966c7727ceadd722cbd2280f41baf44547df48c1",
+        "turnaround": "cast.mira/turnaround.png"
+      },
+      "voice": {
+        "engine": "sapi",
+        "voice": "Microsoft Zira Desktop",
+        "language": "en-US",
+        "rate": 1.04
+      },
+      "inventory": []
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "cast": "cast.sam",
+      "personality": "relaxed, curious, easily impressed",
+      "appearance": {
+        "summary": "Easy-going teenager in a mustard hoodie and jeans. Procedural figure on the canonical skeleton, short hair, a shape-key mouth for lip sync.",
+        "version": 2,
+        "sheetSha256": "10e71395b3e4f4b3e70999af4de602cfb0750c44b20e065bbf554e48c9b954d5",
+        "turnaround": "cast.sam/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 500,
+        "rate": 0.95,
+        "language": "en-US"
+      },
+      "inventory": []
+    }
+  ],
+  "items": {},
+  "locations": [
+    {
+      "id": "backyard",
+      "name": "Backyard with cabin",
+      "environment": "generic.env.backyard",
+      "description": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The backyard at dusk",
+      "source": {
+        "line": 12,
+        "end": 18
+      },
+      "location": "backyard",
+      "timeOfDay": "sunset",
+      "lighting": "golden_hour",
+      "mood": "calm",
+      "music": {
+        "id": "shared.music.calm-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "sam",
+          "at": [-3.2, 1.9, 0],
+          "facing": 30
+        },
+        {
+          "character": "mira",
+          "at": [-1.8, 2.1, 0],
+          "facing": "sam",
+          "emotion": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s1.sh1",
+          "camera": {
+            "size": "medium",
+            "subject": ["sam", "mira"],
+            "angle": "front",
+            "move": "dolly_in",
+            "amount": 0.06
+          },
+          "beats": [
+            {
+              "id": "s1.sh1.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Sam, the lamps are on!",
+              "source": {
+                "line": 14
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 2.27
+              }
+            },
+            {
+              "id": "s1.sh1.b2",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Finally. I can see the path.",
+              "source": {
+                "line": 16
+              },
+              "duration": {
+                "estimate": 2.66
+              }
+            },
+            {
+              "id": "s1.sh1.b3",
+              "kind": "action",
+              "description": "Sam waves.",
+              "source": {
+                "line": 18
+              },
+              "actions": [
+                {
+                  "do": "wave",
+                  "who": "sam",
+                  "verb": "waves"
+                }
+              ],
+              "duration": {
+                "estimate": 2
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 6.93
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 6.93
+      },
+      "world": {
+        "hour": 19.3,
+        "weather": "fireflies"
+      }
+    },
+    {
+      "id": "s2",
+      "title": "The backyard at night",
+      "source": {
+        "line": 20,
+        "end": 26
+      },
+      "location": "backyard",
+      "timeOfDay": "night",
+      "lighting": "night",
+      "mood": "calm",
+      "music": {
+        "id": "shared.music.calm-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "sam",
+          "at": [-3.2, 1.9, 0],
+          "facing": 30
+        },
+        {
+          "character": "mira",
+          "at": [-1.8, 2.1, 0],
+          "facing": "sam"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s2.sh1",
+          "camera": {
+            "size": "medium",
+            "subject": ["sam", "mira"],
+            "angle": "three_quarter_left"
+          },
+          "beats": [
+            {
+              "id": "s2.sh1.b1",
+              "kind": "action",
+              "description": "Mira looks around.",
+              "source": {
+                "line": 22
+              },
+              "actions": [
+                {
+                  "do": "look_around",
+                  "who": "mira",
+                  "verb": "looks around"
+                }
+              ],
+              "duration": {
+                "estimate": 2.5
+              }
+            },
+            {
+              "id": "s2.sh1.b2",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Listen. Crickets.",
+              "source": {
+                "line": 24
+              },
+              "direction": "whispering",
+              "duration": {
+                "estimate": 1.12
+              }
+            },
+            {
+              "id": "s2.sh1.b3",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Best sound of summer.",
+              "source": {
+                "line": 26
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 1.89
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 5.51
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 5.51
+      },
+      "world": {
+        "hour": 21.5,
+        "weather": "fireflies"
+      }
+    }
+  ],
+  "cuts": [],
+  "estimates": {
+    "seconds": 12.44,
+    "words": 17
+  }
+}

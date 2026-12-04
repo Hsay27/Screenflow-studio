@@ -1,112 +1,18 @@
 /**
  * From a checked storyboard to things a person can look at:
  *
- *   voices()      Piper speech for every line (cached by text + voice), measured with ffprobe
- *   lipSync()     Rhubarb mouth cues for lines spoken by characters with a face
- *   mixAudio()    voices, music, sound effects and footsteps on one track
- *   encode()      the rendered frames + track -> animatic.mp4
+ *   (speech, word timings and mouth cues come from ../voice/dialogue.mjs)
+ *   mixAudio()    voices, effects, music and ambience on one track; the bed ducks under speech
+ *   writeSubtitles() word-timed subtitles (.ass karaoke, .vtt, .srt) from the measured words
+ *   encode()      the rendered frames + track (+ burned subtitles) -> animatic.mp4
  *   writeBoard()  storyboard.html and storyboard.md with a picture per shot
  */
-import {
-  copyFileSync,
-  existsSync,
-  linkSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { join, relative } from 'node:path';
-import { LIB, get, sha256Text } from '../library/registry.mjs';
-import { mediaSeconds, run, tool, toolInfo } from '../tools.mjs';
-
-// ----------------------------------------------------------------- voices
-export function lineVoice(sb, b) {
-  if (b.kind === 'narration') return sb.narrator?.voice ?? null;
-  return sb.characters.find((c) => c.id === b.character)?.voice ?? null;
-}
-
-/** Synthesize every spoken line; returns { beatId: { file, seconds, text } }. */
-export function voices(sb, cacheDir) {
-  mkdirSync(cacheDir, { recursive: true });
-  const jobs = new Map(); // model -> [{beat, file, text, speaker}]
-  const out = {};
-  for (const s of sb.scenes)
-    for (const sh of s.shots)
-      for (const b of sh.beats) {
-        if (!b.text) continue;
-        const v = lineVoice(sb, b);
-        if (!v || v.engine === 'none') continue;
-        if (v.engine !== 'piper')
-          throw new Error(
-            `${b.id}: voice engine ${v.engine} is not supported for animatics yet (use piper)`,
-          );
-        const model = v.model ?? 'voice-libritts';
-        const key = sha256Text(JSON.stringify([b.text, model, v.speaker ?? 0, v.rate ?? 1])).slice(
-          0,
-          16,
-        );
-        const file = join(cacheDir, `${key}.wav`);
-        out[b.id] = { file, text: b.text, voice: v };
-        if (!existsSync(file))
-          (jobs.get(model) ?? jobs.set(model, []).get(model)).push({
-            file,
-            text: b.text,
-            speaker: v.speaker ?? 0,
-            rate: v.rate ?? 1,
-          });
-      }
-  for (const [model, list] of jobs) {
-    // One Piper run per voice model and pace (a run loads the model once).
-    for (const rate of new Set(list.map((x) => x.rate))) {
-      const lines = list
-        .filter((x) => x.rate === rate)
-        .map((x) => JSON.stringify({ text: x.text, speaker_id: x.speaker, output_file: x.file }))
-        .join('\n');
-      run(
-        tool('piper'),
-        [
-          '--model',
-          toolInfo(model).path,
-          '--json-input',
-          '--length_scale',
-          String(1 / rate),
-          '--quiet',
-        ],
-        {
-          input: `${lines}\n`,
-        },
-      );
-    }
-  }
-  for (const v of Object.values(out)) {
-    if (!existsSync(v.file)) throw new Error(`Piper did not write ${v.file}`);
-    v.seconds = +mediaSeconds(v.file).toFixed(3);
-  }
-  return out;
-}
-
-/** Rhubarb mouth cues for each line (cached next to the wav). Adds .cues to `lines`. */
-export function lipSync(sb, lines, faces) {
-  for (const s of sb.scenes)
-    for (const sh of s.shots)
-      for (const b of sh.beats) {
-        const l = lines[b.id];
-        if (!l || b.kind !== 'dialogue' || !faces.has(b.character)) continue;
-        const json = l.file.replace(/\.wav$/, '.cues.json');
-        if (!existsSync(json)) {
-          const txt = l.file.replace(/\.wav$/, '.txt');
-          writeFileSync(txt, l.text);
-          run(tool('rhubarb'), ['-q', '-f', 'json', '-o', json, '--dialogFile', txt, l.file]);
-        }
-        l.cues = JSON.parse(readFileSync(json, 'utf8')).mouthCues.map((c) => ({
-          start: c.start,
-          value: c.value,
-        }));
-      }
-  return lines;
-}
+import { copyFileSync, existsSync, linkSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
+import { LIB, get } from '../library/registry.mjs';
+import { mediaSeconds, run, tool } from '../tools.mjs';
+import { subtitleCues, toAss, toSrt, toVtt } from '../voice/subtitles.mjs';
+import { framesOf } from './scenes.mjs';
 
 // ----------------------------------------------------------------- audio
 const audioFile = (id) => {
@@ -130,23 +36,32 @@ export function audioGroups(events) {
   return groups;
 }
 
-/** One WAV with every voice line, effect and the music of each scene at its time. */
+/**
+ * One WAV with every voice line, effect, the music and ambience of each scene
+ * at its time. Three buses: voices; effects; a bed of music and ambience that
+ * dips about 8 dB while anyone speaks (sidechain on the voices).
+ */
 export function mixAudio(plan, outWav) {
   const events = [];
+  const bed = (id, at, len, volume) => {
+    const f = audioFile(id);
+    if (!f) return;
+    const prev = events.findLast((e) => e.music && e.file === f);
+    // The same loop in the next scene carries on instead of starting again.
+    if (prev && Math.abs(prev.at + prev.music - at) < 0.05) prev.music += len;
+    else events.push({ file: f, at, volume, music: len, bus: 'bed' });
+  };
   for (const s of plan.scenes) {
     const len = s.frames / plan.fps;
-    if (s.music) {
-      const f = audioFile(s.music.id);
-      const prev = events.findLast((e) => e.music);
-      // The same track in the next scene carries on instead of starting again.
-      if (f && prev?.file === f && Math.abs(prev.at + prev.music - s.offsetSeconds) < 0.05)
-        prev.music += len;
-      else if (f)
-        events.push({ file: f, at: s.offsetSeconds, volume: s.music.volume ?? 0.25, music: len });
-    }
+    // Under dialogue the music steps back (about -7 dB); action scenes keep it.
+    const talky = s.audio.some((a) => a.voice);
+    if (s.music)
+      bed(s.music.id, s.offsetSeconds, len, (s.music.volume ?? 0.25) * (talky ? 0.45 : 1));
+    if (s.ambience) bed(s.ambience.id, s.offsetSeconds, len, s.ambience.volume ?? 0.3);
     for (const a of s.audio) {
       const f = a.file ?? audioFile(a.id);
-      if (f) events.push({ file: f, at: a.at, volume: a.volume ?? 0.8 });
+      if (f)
+        events.push({ file: f, at: a.at, volume: a.volume ?? 0.8, bus: a.voice ? 'voice' : 'sfx' });
     }
   }
   const groups = audioGroups(events);
@@ -154,7 +69,8 @@ export function mixAudio(plan, outWav) {
     g.loop ? ['-stream_loop', '-1', '-i', g.file] : ['-i', g.file],
   );
   const filters = [];
-  const labels = [];
+  const bus = { voice: [], sfx: [], bed: [] };
+  let n = 0;
   groups.forEach(({ uses }, i) => {
     const outs = uses.map((_, j) => `[u${i}_${j}]`);
     filters.push(
@@ -165,13 +81,44 @@ export function mixAudio(plan, outWav) {
       const music = e.music
         ? `atrim=0:${e.music.toFixed(3)},afade=t=in:d=0.6,afade=t=out:st=${Math.max(0, e.music - 0.8).toFixed(3)}:d=0.8,`
         : '';
-      filters.push(`${outs[j]}${music}volume=${e.volume},adelay=${ms}:all=1[e${labels.length}]`);
-      labels.push(`[e${labels.length}]`);
+      // Every event becomes 48 kHz stereo before mixing (voices are 24 kHz mono).
+      filters.push(
+        `${outs[j]}aresample=48000,aformat=channel_layouts=stereo,${music}volume=${e.volume},adelay=${ms}:all=1[e${n}]`,
+      );
+      bus[e.bus].push(`[e${n}]`);
+      n++;
     });
   });
   const total = plan.seconds;
+  const mixOf = (labels, name) => {
+    if (!labels.length) return null;
+    filters.push(
+      labels.length > 1
+        ? `${labels.join('')}amix=inputs=${labels.length}:normalize=0:duration=longest[${name}]`
+        : `${labels[0]}anull[${name}]`,
+    );
+    return `[${name}]`;
+  };
+  const voice = mixOf(bus.voice, 'vox');
+  const sfx = mixOf(bus.sfx, 'fx');
+  let bedOut = mixOf(bus.bed, 'bed');
+  const finals = [];
+  if (voice && bedOut) {
+    filters.push('[vox]asplit=2[voxa][voxk]');
+    filters.push(
+      '[bed][voxk]sidechaincompress=threshold=0.008:ratio=10:attack=20:release=400:makeup=1[ducked]',
+    );
+    finals.push('[voxa]', '[ducked]');
+    bedOut = null;
+  } else if (voice) finals.push(voice);
+  if (bedOut) finals.push(bedOut);
+  if (sfx) finals.push(sfx);
+  if (!finals.length) {
+    filters.push('anullsrc=r=48000:cl=stereo[silent]');
+    finals.push('[silent]');
+  }
   filters.push(
-    `${labels.join('')}amix=inputs=${labels.length}:normalize=0:duration=longest,apad,atrim=0:${total.toFixed(3)},alimiter=limit=0.9[out]`,
+    `${finals.join('')}amix=inputs=${finals.length}:normalize=0:duration=longest,apad,atrim=0:${total.toFixed(3)},alimiter=limit=0.9[out]`,
   );
   const script = `${outWav}.filter.txt`;
   writeFileSync(script, filters.join(';\n'));
@@ -190,21 +137,50 @@ export function mixAudio(plan, outWav) {
     '2',
     outWav,
   ]);
-  return { file: outWav, events: events.length };
+  return { file: outWav, events: events.length, voices: bus.voice.length };
+}
+
+/**
+ * Word-timed subtitles for a plan: cues from the measured words of every
+ * spoken line, written as subtitles.ass (karaoke, burned into the video),
+ * subtitles.vtt (word timestamps) and subtitles.srt.
+ */
+export function writeSubtitles(plan, sb, outDir, { width = 1280, height = 720 } = {}) {
+  const names = Object.fromEntries(sb.characters.map((c) => [c.id, c.name]));
+  const lines = plan.scenes.flatMap((s) =>
+    s.captions
+      .filter((c) => c.words?.length)
+      .map((c) => ({
+        beat: c.beat,
+        speaker: c.speaker,
+        name: c.speaker === 'narrator' ? 'Narrator' : (names[c.speaker] ?? c.speaker),
+        at: c.audioAt,
+        end: c.endAt,
+        words: c.words,
+      })),
+  );
+  const cues = subtitleCues(lines);
+  const files = {
+    ass: join(outDir, 'subtitles.ass'),
+    vtt: join(outDir, 'subtitles.vtt'),
+    srt: join(outDir, 'subtitles.srt'),
+  };
+  writeFileSync(files.ass, toAss(cues, { width, height, title: sb.title }));
+  writeFileSync(files.vtt, toVtt(cues));
+  writeFileSync(files.srt, toSrt(cues));
+  return { cues, files };
 }
 
 // ----------------------------------------------------------------- video
 /** Rendered scene frames -> one numbered sequence -> MP4 with the audio track. */
-export function encode(plan, framesRoot, audioWav, outMp4, { step = 2 } = {}) {
+export function encode(plan, framesRoot, audioWav, outMp4, { step = 2, subtitles = null } = {}) {
   const seq = join(framesRoot, '_seq');
   rmSync(seq, { recursive: true, force: true });
   mkdirSync(seq, { recursive: true });
   let n = 0;
   for (const s of plan.scenes) {
     const dir = join(framesRoot, s.id);
-    for (const f of readdirSync(dir)
-      .filter((x) => x.endsWith('.png'))
-      .sort()) {
+    for (const f of framesOf(dir)) {
       const dst = join(seq, `f_${String(++n).padStart(6, '0')}.png`);
       try {
         linkSync(join(dir, f), dst);
@@ -214,40 +190,208 @@ export function encode(plan, framesRoot, audioWav, outMp4, { step = 2 } = {}) {
     }
   }
   const fps = plan.fps / step;
-  run(tool('ffmpeg'), [
-    '-y',
-    '-loglevel',
-    'error',
-    '-framerate',
-    String(fps),
-    '-i',
-    join(seq, 'f_%06d.png'),
-    '-i',
-    audioWav,
-    '-map',
-    '0:v',
-    '-map',
-    '1:a',
-    '-c:v',
-    'libx264',
-    '-crf',
-    '20',
-    '-preset',
-    'medium',
-    '-pix_fmt',
-    'yuv420p',
-    '-c:a',
-    'aac',
-    '-b:a',
-    '160k',
-    '-t',
-    plan.seconds.toFixed(3),
-    '-movflags',
-    '+faststart',
-    outMp4,
-  ]);
+  run(
+    tool('ffmpeg'),
+    [
+      '-y',
+      '-loglevel',
+      'error',
+      '-framerate',
+      String(fps),
+      '-i',
+      join(seq, 'f_%06d.png'),
+      '-i',
+      audioWav,
+      '-map',
+      '0:v',
+      '-map',
+      '1:a',
+      // Subtitles are drawn by libass from the .ass file (run in its folder: no drive letter to escape).
+      ...(subtitles
+        ? [
+            '-vf',
+            process.platform === 'win32'
+              ? `ass=${basename(subtitles)}:fontsdir='C\\:/Windows/Fonts'` // the font the .ass names (Segoe UI)
+              : `ass=${basename(subtitles)}`,
+          ]
+        : []),
+      '-c:v',
+      'libx264',
+      '-crf',
+      '20',
+      '-preset',
+      'medium',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:a',
+      'aac',
+      '-b:a',
+      '160k',
+      '-t',
+      plan.seconds.toFixed(3),
+      '-movflags',
+      '+faststart',
+      outMp4,
+    ],
+    subtitles ? { cwd: dirname(subtitles) } : {},
+  );
   rmSync(seq, { recursive: true, force: true });
   return { file: outMp4, frames: n, fps, seconds: +mediaSeconds(outMp4).toFixed(2) };
+}
+
+/**
+ * One MP4 per scene for the editor: the scene's frames with its own sound
+ * (dialogue, effects, ambience; no music: the editor adds music and ducks it),
+ * plus edit-plan.json, which says what the editor should do with them:
+ * order, captions with measured words, a transition into each scene, music,
+ * titles. Returns { clips: [{ id, file, seconds }], planFile }.
+ *
+ * ranges: { sceneId: [fromSeconds, toSeconds] } (scene time): only those
+ * scenes and only that part of each (a Short); the frames on disk start at
+ * fromSeconds. meta: extra fields for the edit plan (kind, hook...).
+ */
+export function exportSceneClips(
+  plan,
+  sb,
+  framesRoot,
+  outDir,
+  { step = 1, cues = [], ranges = null, meta = {} } = {},
+) {
+  mkdirSync(outDir, { recursive: true });
+  // The scenes' own sound: the same mix without music.
+  const dry = { ...plan, scenes: plan.scenes.map((s) => ({ ...s, music: null })) };
+  const wav = join(outDir, 'scenes-sound.wav');
+  mixAudio(dry, wav);
+  const fps = plan.fps / step;
+  const clips = [];
+  const windowOf = (s) => ranges?.[s.id] ?? [0, s.frames / plan.fps];
+  for (const s of plan.scenes.filter((x) => !ranges || ranges[x.id])) {
+    const [t0, t1] = windowOf(s);
+    const dir = join(framesRoot, s.id);
+    const frames = framesOf(dir);
+    const list = join(outDir, `${s.id}.frames.txt`);
+    writeFileSync(
+      list,
+      frames
+        .map((f) => `file '${join(dir, f).replace(/\\/g, '/')}'\nduration ${(1 / fps).toFixed(6)}`)
+        .join('\n'),
+    );
+    const seconds = t1 - t0;
+    const file = join(outDir, `${s.id}.mp4`);
+    run(tool('ffmpeg'), [
+      '-y',
+      '-loglevel',
+      'error',
+      '-f',
+      'concat',
+      '-safe',
+      '0',
+      '-i',
+      list,
+      '-ss',
+      (s.offsetSeconds + t0).toFixed(4),
+      '-t',
+      seconds.toFixed(4),
+      '-i',
+      wav,
+      '-map',
+      '0:v',
+      '-map',
+      '1:a',
+      '-r',
+      String(fps),
+      '-c:v',
+      'libx264',
+      '-crf',
+      '18',
+      '-preset',
+      'medium',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:a',
+      'aac',
+      '-b:a',
+      '192k',
+      '-t',
+      seconds.toFixed(4),
+      '-movflags',
+      '+faststart',
+      file,
+    ]);
+    rmSync(list, { force: true });
+    clips.push({
+      id: s.id,
+      file,
+      seconds: +mediaSeconds(file).toFixed(3),
+      planned: +seconds.toFixed(3),
+    });
+  }
+  rmSync(wav, { force: true });
+  const names = Object.fromEntries(sb.characters.map((c) => [c.id, c.name]));
+  const sceneOf = (beat) => plan.beats[beat]?.scene;
+  const used = sb.scenes.filter((s) => clips.some((c) => c.id === s.id));
+  const scenes = used.map((s, i) => {
+    const sp = plan.scenes.find((x) => x.id === s.id);
+    const clip = clips.find((c) => c.id === s.id);
+    const prev = used[i - 1];
+    const [t0, t1] = windowOf(sp);
+    const base = sp.offsetSeconds + t0;
+    const end = sp.offsetSeconds + t1;
+    const changed = prev && (prev.location !== s.location || prev.timeOfDay !== s.timeOfDay);
+    return {
+      id: s.id,
+      title: s.title ?? s.id,
+      file: clip.file,
+      seconds: clip.seconds,
+      // Into this scene: as written, or a dip to black when place or time changes, else a crossfade.
+      // A Short cuts straight between its scenes.
+      transitionIn:
+        i === 0 ? null : ranges ? 'cut' : (s.transition ?? (changed ? 'dip' : 'crossfade')),
+      captions: cues
+        .filter((c) => sceneOf(c.beat) === s.id && c.end > base && c.start < end)
+        .map((c) => {
+          const at = (t) => +(Math.min(end, Math.max(base, t)) - base).toFixed(3);
+          const words = c.words.filter((w) => w.start >= base - 0.01 && w.start < end);
+          return {
+            beat: c.beat,
+            speaker: c.speaker,
+            name: c.speaker === 'narrator' ? null : (names[c.speaker] ?? c.speaker),
+            start: at(c.start),
+            end: at(c.end),
+            words: words.map((w) => ({ text: w.text, start: at(w.start), end: at(w.end) })),
+          };
+        })
+        .filter((c) => c.words.length && c.end > c.start),
+      // Speech in this scene, for checking the edited video later.
+      lines: sp.audio
+        .filter((a) => a.voice && a.at >= base - 0.01 && a.at < end)
+        .map((a) => ({
+          beat: a.beat,
+          speaker: a.speaker,
+          file: a.file,
+          at: +(a.at - base).toFixed(4),
+        })),
+    };
+  });
+  const music = sb.scenes.find((s) => s.music)?.music ?? null;
+  const editPlan = {
+    schema: 'screenflow.story-edit',
+    version: 1,
+    id: sb.id,
+    title: sb.title,
+    series: sb.series ?? null,
+    episode: sb.episode ?? null,
+    logline: sb.logline ?? null,
+    aspect: sb.aspect,
+    fps,
+    size: { width: plan.width ?? null, height: plan.height ?? null },
+    music: music ? { id: music.id, file: audioFile(music.id), volume: music.volume ?? 0.25 } : null,
+    scenes,
+    ...meta,
+  };
+  const planFile = join(outDir, 'edit-plan.json');
+  writeFileSync(planFile, `${JSON.stringify(editPlan, null, 2)}\n`);
+  return { clips, planFile };
 }
 
 /** The rendered frame nearest the middle of each shot, as a small JPEG. */

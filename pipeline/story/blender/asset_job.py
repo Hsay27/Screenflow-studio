@@ -15,7 +15,8 @@ job.action:
   "scene"     build ONE storyboard scene from its style template, run the visual
               checks (engine/qa.py), save it as scenes/<id>.blend and render its
               frames: {"scene", "out_dir", "render", "frame_step"?, "template"?,
-              "force"?, "stills"?: [[name, frame]], "render_frames"?: true}
+              "force"?, "stills"?: [[name, frame]], "render_frames"?: true,
+              "frame_range"?: [first, last] (only those frames, for Shorts)}
 
 Prints one line "JOB_OK <json>" on success.
 """
@@ -352,6 +353,11 @@ def do_scene():
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d, exist_ok=True)
         sc.frame_step = job.get("frame_step", 1)
+        if job.get("frame_range"):
+            # Only part of the scene (a Short): the whole scene is built, so
+            # everyone stands where the story put them at that moment.
+            fs, fe = job["frame_range"]
+            sc.frame_start, sc.frame_end = max(1, int(fs)), min(sc.frame_end, int(fe))
         sc.render.filepath = os.path.join(d, "f_")
         bpy.ops.render.render(animation=True)
     res["rendered"] = True

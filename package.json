@@ -24,11 +24,15 @@
     "story:doctor": "node pipeline/story/doctor.mjs",
     "story:hardware": "node pipeline/story/hardware.mjs",
     "story:demo": "node pipeline/story/demo.mjs",
-    "story:test": "node --test pipeline/story/story.test.mjs pipeline/story/library/library.test.mjs pipeline/story/storyboard/storyboard.test.mjs",
+    "story:test": "node --test pipeline/story/story.test.mjs pipeline/story/library/library.test.mjs pipeline/story/storyboard/storyboard.test.mjs pipeline/story/voice/voice.test.mjs pipeline/story/voice/voice.tools.test.mjs pipeline/story/edit/edit.test.mjs pipeline/story/production/production.test.mjs",
     "story:pytest": "node pipeline/story/pytest.mjs",
     "story:assets": "node pipeline/story/assets.mjs",
     "story:showcase": "node pipeline/story/showcase.mjs",
-    "story:board": "node pipeline/story/board.mjs"
+    "story:board": "node pipeline/story/board.mjs",
+    "story:edit": "node pipeline/story/edit.mjs",
+    "story:e2e": "node pipeline/story/edit/e2e.mjs",
+    "story:produce": "node pipeline/story/produce.mjs",
+    "story:produce:e2e": "node pipeline/story/production/e2e.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

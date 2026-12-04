@@ -1,0 +1,1314 @@
+{
+  "schema": "screenflow.storyboard",
+  "version": 1,
+  "id": "backyard-club-1-the-night-the-lamps-went-out",
+  "title": "The Night the Lamps Went Out",
+  "logline": "The backyard lamps go dark on the night of the firefly count, and Sam and Mira find out who switched them off.",
+  "game": "generic",
+  "series": "backyard-club",
+  "episode": 1,
+  "format": "episode",
+  "aspect": "16:9",
+  "source": {
+    "path": "pipeline/story/stories/e2e-production.md",
+    "sha256": "bb30d7c64519446612985c0d417d15dd5b54f259563a1bbe6a2522f65a180aec",
+    "lines": 92
+  },
+  "plan": {
+    "interpreter": "heuristic",
+    "draftedAt": "2026-12-04T15:13:30.616Z",
+    "revisions": [
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T15:13:49.495Z",
+        "note": "mapped presses/crosses/shakes to point, cross_arms, shake_head; scene 3 starts where scene 2 ended; scene 4 stays at night"
+      },
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T15:20:55.543Z",
+        "note": "scene 3: Sam waits just outside the cabin door and Mira stops beside him (she walked into him before)"
+      }
+    ],
+    "notes": []
+  },
+  "characters": [
+    {
+      "id": "mira",
+      "name": "Mira",
+      "cast": "cast.mira",
+      "personality": "bold, playful, always first up the ladder",
+      "appearance": {
+        "summary": "Energetic explorer in a teal jacket and dark trousers. Procedural figure on the canonical skeleton, long hair, a pixel mouth texture swapped for lip sync.",
+        "version": 2,
+        "sheetSha256": "9c77f3f186f32f44c7c2bf7b966c7727ceadd722cbd2280f41baf44547df48c1",
+        "turnaround": "cast.mira/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 33
+      },
+      "inventory": []
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "cast": "cast.sam",
+      "personality": "relaxed, curious, easily impressed, terrible at plans",
+      "appearance": {
+        "summary": "Easy-going teenager in a mustard hoodie and jeans. Procedural figure on the canonical skeleton, short hair, a shape-key mouth for lip sync.",
+        "version": 2,
+        "sheetSha256": "10e71395b3e4f4b3e70999af4de602cfb0750c44b20e065bbf554e48c9b954d5",
+        "turnaround": "cast.sam/turnaround.png"
+      },
+      "voice": {
+        "engine": "piper",
+        "model": "voice-libritts",
+        "speaker": 500
+      },
+      "inventory": []
+    }
+  ],
+  "items": {},
+  "locations": [
+    {
+      "id": "backyard",
+      "name": "Backyard with cabin",
+      "environment": "generic.env.backyard",
+      "description": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The backyard at dusk",
+      "source": {
+        "line": 14,
+        "end": 34
+      },
+      "location": "backyard",
+      "timeOfDay": "sunset",
+      "lighting": "golden_hour",
+      "mood": "adventurous",
+      "music": {
+        "id": "shared.music.adventure-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "sam",
+          "at": "path_start",
+          "facing": "mira"
+        },
+        {
+          "character": "mira",
+          "at": "yard",
+          "facing": "sam"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s1.sh1",
+          "camera": {
+            "size": "wide",
+            "subject": ["sam", "mira"],
+            "angle": "front",
+            "world": true,
+            "move": "dolly_in",
+            "amount": 0.1
+          },
+          "beats": [
+            {
+              "id": "s1.sh1.b1",
+              "kind": "action",
+              "description": "Sam walks to the lamp.",
+              "source": {
+                "line": 16
+              },
+              "actions": [
+                {
+                  "do": "walk_to",
+                  "who": "sam",
+                  "verb": "walks",
+                  "to": "lamp"
+                }
+              ],
+              "duration": {
+                "estimate": 3.05
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.05
+          }
+        },
+        {
+          "id": "s1.sh2",
+          "camera": {
+            "size": "full",
+            "subject": "mira",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s1.sh2.b1",
+              "kind": "action",
+              "description": "Mira runs in from the path.",
+              "source": {
+                "line": 16
+              },
+              "actions": [
+                {
+                  "do": "run_to",
+                  "who": "mira",
+                  "verb": "runs",
+                  "to": "path_start"
+                }
+              ],
+              "duration": {
+                "estimate": 0.83
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 0.83
+          }
+        },
+        {
+          "id": "s1.sh3",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_right",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s1.sh3.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Sam! Tonight is the big firefly count. I made a plan!",
+              "source": {
+                "line": 18
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 4.58
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 4.58
+          }
+        },
+        {
+          "id": "s1.sh4",
+          "camera": {
+            "size": "medium_close",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s1.sh4.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "You always make a plan. Last time your plan had a trampoline.",
+              "source": {
+                "line": 20
+              },
+              "duration": {
+                "estimate": 4.97
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 4.97
+          }
+        },
+        {
+          "id": "s1.sh5",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_right",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s1.sh5.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "And it worked. Mostly.",
+              "source": {
+                "line": 22
+              },
+              "emotion": "smug",
+              "duration": {
+                "estimate": 1.89
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.89
+          }
+        },
+        {
+          "id": "s1.sh6",
+          "camera": {
+            "size": "medium_close",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s1.sh6.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "We landed in the compost.",
+              "source": {
+                "line": 24
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 2.27
+              }
+            },
+            {
+              "id": "s1.sh6.b2",
+              "kind": "action",
+              "description": "Mira shrugs.",
+              "source": {
+                "line": 26
+              },
+              "actions": [
+                {
+                  "do": "shrug",
+                  "who": "mira",
+                  "verb": "shrugs"
+                }
+              ],
+              "duration": {
+                "estimate": 1.35
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.62
+          }
+        },
+        {
+          "id": "s1.sh7",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_right",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s1.sh7.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Details. Step one: turn on the lamps. Step two: count everything that glows.",
+              "source": {
+                "line": 28
+              },
+              "duration": {
+                "estimate": 5.35
+              }
+            },
+            {
+              "id": "s1.sh7.b2",
+              "kind": "action",
+              "description": "Sam presses the lamp switch.",
+              "source": {
+                "line": 30
+              },
+              "actions": [
+                {
+                  "do": "point",
+                  "who": "sam",
+                  "target": "lamp",
+                  "verb": "presses"
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.click",
+                  "at": 0
+                },
+                {
+                  "id": "shared.sfx.click",
+                  "at": 0
+                }
+              ],
+              "duration": {
+                "estimate": 0.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 6.15
+          }
+        },
+        {
+          "id": "s1.sh8",
+          "camera": {
+            "size": "closeup",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s1.sh8.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Huh. It's not turning on.",
+              "source": {
+                "line": 32
+              },
+              "emotion": "surprised",
+              "duration": {
+                "estimate": 2.27
+              }
+            },
+            {
+              "id": "s1.sh8.b2",
+              "kind": "action",
+              "description": "Sam facepalms.",
+              "source": {
+                "line": 34
+              },
+              "actions": [
+                {
+                  "do": "facepalm",
+                  "who": "sam",
+                  "verb": "facepalms"
+                }
+              ],
+              "duration": {
+                "estimate": 1.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 4.07
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 29.16
+      }
+    },
+    {
+      "id": "s2",
+      "title": "The backyard at night",
+      "source": {
+        "line": 36,
+        "end": 55
+      },
+      "location": "backyard",
+      "timeOfDay": "night",
+      "lighting": "night",
+      "mood": "tense",
+      "music": {
+        "id": "shared.music.tension-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "mira",
+          "at": "yard",
+          "facing": "sam"
+        },
+        {
+          "character": "sam",
+          "at": "path_start",
+          "facing": "mira"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s2.sh1",
+          "camera": {
+            "size": "wide",
+            "subject": ["mira", "sam"],
+            "angle": "front",
+            "world": true,
+            "move": "dolly_in",
+            "amount": 0.1
+          },
+          "beats": [
+            {
+              "id": "s2.sh1.b1",
+              "kind": "action",
+              "description": "Mira looks around.",
+              "source": {
+                "line": 39
+              },
+              "actions": [
+                {
+                  "do": "look_around",
+                  "who": "mira",
+                  "verb": "looks around"
+                }
+              ],
+              "duration": {
+                "estimate": 2.5
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.5
+          }
+        },
+        {
+          "id": "s2.sh2",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s2.sh2.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Every lamp in the yard is off. Every single one.",
+              "source": {
+                "line": 41
+              },
+              "direction": "whispering",
+              "duration": {
+                "estimate": 4.2
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 4.2
+          }
+        },
+        {
+          "id": "s2.sh3",
+          "camera": {
+            "size": "closeup",
+            "subject": "sam",
+            "angle": "three_quarter_right",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s2.sh3.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Maybe it's a ghost. A lamp ghost.",
+              "source": {
+                "line": 43
+              },
+              "emotion": "scared",
+              "duration": {
+                "estimate": 3.04
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.04
+          }
+        },
+        {
+          "id": "s2.sh4",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s2.sh4.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "There is no lamp ghost, Sam.",
+              "source": {
+                "line": 45
+              },
+              "duration": {
+                "estimate": 2.66
+              }
+            },
+            {
+              "id": "s2.sh4.b2",
+              "kind": "action",
+              "description": "A glow rises near the crates.",
+              "source": {
+                "line": 47
+              },
+              "sfx": [
+                {
+                  "id": "shared.sfx.magic",
+                  "at": 0
+                },
+                {
+                  "id": "shared.sfx.magic",
+                  "at": 0
+                }
+              ],
+              "vfx": [
+                {
+                  "id": "shared.vfx.glow_orb",
+                  "on": "crates",
+                  "at": 0
+                },
+                {
+                  "id": "shared.vfx.glow_orb",
+                  "at": 0
+                }
+              ],
+              "duration": {
+                "estimate": 0.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.46
+          }
+        },
+        {
+          "id": "s2.sh5",
+          "camera": {
+            "size": "closeup",
+            "subject": "sam",
+            "angle": "three_quarter_right",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s2.sh5.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Then what is THAT?",
+              "source": {
+                "line": 49
+              },
+              "emotion": "scared",
+              "duration": {
+                "estimate": 1.89
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.89
+          }
+        },
+        {
+          "id": "s2.sh6",
+          "camera": {
+            "size": "full",
+            "subject": "mira",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s2.sh6.b1",
+              "kind": "action",
+              "description": "Mira runs to the crates.",
+              "source": {
+                "line": 51
+              },
+              "actions": [
+                {
+                  "do": "run_to",
+                  "who": "mira",
+                  "verb": "runs",
+                  "to": "crates"
+                }
+              ],
+              "duration": {
+                "estimate": 1.16
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.16
+          }
+        },
+        {
+          "id": "s2.sh7",
+          "camera": {
+            "size": "full",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s2.sh7.b1",
+              "kind": "action",
+              "description": "Sam jumps behind the bench.",
+              "source": {
+                "line": 51
+              },
+              "actions": [
+                {
+                  "do": "jump",
+                  "who": "sam",
+                  "verb": "jumps",
+                  "to": "bench"
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.whoosh",
+                  "at": 0
+                }
+              ],
+              "duration": {
+                "estimate": 1.25
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.25
+          }
+        },
+        {
+          "id": "s2.sh8",
+          "camera": {
+            "size": "closeup",
+            "subject": "mira",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s2.sh8.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Sam... it's moving. Toward the cabin.",
+              "source": {
+                "line": 53
+              },
+              "emotion": "surprised",
+              "duration": {
+                "estimate": 2.66
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.66
+          }
+        },
+        {
+          "id": "s2.sh9",
+          "camera": {
+            "size": "full",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s2.sh9.b1",
+              "kind": "action",
+              "description": "Sam runs to the cabin door.",
+              "source": {
+                "line": 55
+              },
+              "actions": [
+                {
+                  "do": "run_to",
+                  "who": "sam",
+                  "verb": "runs",
+                  "to": "cabin_door"
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.whoosh",
+                  "at": 0
+                }
+              ],
+              "duration": {
+                "estimate": 2.24
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.24
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 22.4
+      }
+    },
+    {
+      "id": "s3",
+      "title": "The cabin door at night",
+      "source": {
+        "line": 57,
+        "end": 73
+      },
+      "location": "backyard",
+      "timeOfDay": "night",
+      "lighting": "night",
+      "mood": "calm",
+      "music": {
+        "id": "shared.music.calm-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "mira",
+          "at": "crates",
+          "facing": "sam"
+        },
+        {
+          "character": "sam",
+          "at": [4.6, 2.2, 0],
+          "facing": "mira"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s3.sh1",
+          "camera": {
+            "size": "wide",
+            "subject": ["mira", "sam"],
+            "angle": "front",
+            "world": true,
+            "move": "dolly_in",
+            "amount": 0.1
+          },
+          "beats": [
+            {
+              "id": "s3.sh1.b1",
+              "kind": "action",
+              "description": "Mira walks to the cabin door.",
+              "source": {
+                "line": 59
+              },
+              "actions": [
+                {
+                  "do": "walk_to",
+                  "who": "mira",
+                  "verb": "walks",
+                  "to": [3.2, 2, 0]
+                }
+              ],
+              "duration": {
+                "estimate": 5.77
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 5.77
+          }
+        },
+        {
+          "id": "s3.sh2",
+          "camera": {
+            "size": "medium_close",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s3.sh2.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Wait. The glow came from the crates. And the crates are where you keep the spare bulbs.",
+              "source": {
+                "line": 61
+              },
+              "emotion": "thinking",
+              "duration": {
+                "estimate": 6.89
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 6.89
+          }
+        },
+        {
+          "id": "s3.sh3",
+          "camera": {
+            "size": "closeup",
+            "subject": "mira",
+            "angle": "three_quarter_right",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s3.sh3.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Sam. Are you saying what I think you're saying?",
+              "source": {
+                "line": 63
+              },
+              "emotion": "surprised",
+              "duration": {
+                "estimate": 3.81
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.81
+          }
+        },
+        {
+          "id": "s3.sh4",
+          "camera": {
+            "size": "medium_close",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s3.sh4.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "It was you all along! You took the bulbs!",
+              "source": {
+                "line": 65
+              },
+              "duration": {
+                "estimate": 3.81
+              }
+            },
+            {
+              "id": "s3.sh4.b2",
+              "kind": "action",
+              "description": "Mira crosses her arms.",
+              "source": {
+                "line": 67
+              },
+              "actions": [
+                {
+                  "do": "cross_arms",
+                  "who": "mira",
+                  "verb": "crosses her arms"
+                }
+              ],
+              "duration": {
+                "estimate": 0.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 4.61
+          }
+        },
+        {
+          "id": "s3.sh5",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_right",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s3.sh5.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "I took them to make a firefly lantern. For you. It was supposed to be a surprise.",
+              "source": {
+                "line": 69
+              },
+              "emotion": "sad",
+              "duration": {
+                "estimate": 6.89
+              }
+            },
+            {
+              "id": "s3.sh5.b2",
+              "kind": "action",
+              "description": "Sam shakes his head.",
+              "source": {
+                "line": 71
+              },
+              "actions": [
+                {
+                  "do": "shake_head",
+                  "who": "sam",
+                  "verb": "shakes his head"
+                }
+              ],
+              "duration": {
+                "estimate": 0.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 7.69
+          }
+        },
+        {
+          "id": "s3.sh6",
+          "camera": {
+            "size": "medium_close",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s3.sh6.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "A firefly lantern? That's the best plan you ever had.",
+              "source": {
+                "line": 73
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 4.2
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 4.2
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 32.97
+      }
+    },
+    {
+      "id": "s4",
+      "title": "The backyard, a little later",
+      "source": {
+        "line": 75,
+        "end": 91
+      },
+      "location": "backyard",
+      "timeOfDay": "night",
+      "lighting": "day",
+      "mood": "calm",
+      "music": {
+        "id": "shared.music.calm-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "mira",
+          "at": "path_start",
+          "facing": "sam"
+        },
+        {
+          "character": "sam",
+          "at": "yard",
+          "facing": "mira"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s4.sh1",
+          "camera": {
+            "size": "wide",
+            "subject": ["mira", "sam"],
+            "angle": "front",
+            "world": true,
+            "move": "dolly_in",
+            "amount": 0.1
+          },
+          "beats": [
+            {
+              "id": "s4.sh1.b1",
+              "kind": "action",
+              "description": "Mira walks to the lamp.",
+              "source": {
+                "line": 77
+              },
+              "actions": [
+                {
+                  "do": "walk_to",
+                  "who": "mira",
+                  "verb": "walks",
+                  "to": "lamp"
+                }
+              ],
+              "duration": {
+                "estimate": 3.05
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.05
+          }
+        },
+        {
+          "id": "s4.sh2",
+          "camera": {
+            "size": "full",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s4.sh2.b1",
+              "kind": "action",
+              "description": "Sam walks to the bench.",
+              "source": {
+                "line": 77
+              },
+              "actions": [
+                {
+                  "do": "walk_to",
+                  "who": "sam",
+                  "verb": "walks",
+                  "to": "bench"
+                }
+              ],
+              "duration": {
+                "estimate": 2.74
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.74
+          }
+        },
+        {
+          "id": "s4.sh3",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_right",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s4.sh3.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Okay. Ready? Three, two, one.",
+              "source": {
+                "line": 79
+              },
+              "direction": "whispering",
+              "duration": {
+                "estimate": 2.27
+              }
+            },
+            {
+              "id": "s4.sh3.b2",
+              "kind": "action",
+              "description": "The lamps come back on.",
+              "source": {
+                "line": 81
+              },
+              "vfx": [
+                {
+                  "id": "shared.vfx.sparkles",
+                  "at": 0
+                }
+              ],
+              "sfx": [
+                {
+                  "id": "shared.sfx.chime",
+                  "at": 0
+                }
+              ],
+              "duration": {
+                "estimate": 0.8
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.07
+          }
+        },
+        {
+          "id": "s4.sh4",
+          "camera": {
+            "size": "medium_close",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s4.sh4.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Forty fireflies. No. Forty-one. I'm counting you, Mira. You glow too.",
+              "source": {
+                "line": 83
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 4.97
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 4.97
+          }
+        },
+        {
+          "id": "s4.sh5",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_right",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s4.sh5.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "That is the worst line I have ever heard.",
+              "source": {
+                "line": 85
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 3.81
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.81
+          }
+        },
+        {
+          "id": "s4.sh6",
+          "camera": {
+            "size": "medium_close",
+            "subject": "sam",
+            "angle": "three_quarter_left",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s4.sh6.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "I'm sorry. I'll practice.",
+              "source": {
+                "line": 87
+              },
+              "duration": {
+                "estimate": 1.89
+              }
+            },
+            {
+              "id": "s4.sh6.b2",
+              "kind": "action",
+              "description": "Mira cheers.",
+              "source": {
+                "line": 89
+              },
+              "actions": [
+                {
+                  "do": "cheer",
+                  "who": "mira",
+                  "verb": "cheers"
+                }
+              ],
+              "duration": {
+                "estimate": 2
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.89
+          }
+        },
+        {
+          "id": "s4.sh7",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_right",
+            "move": "static"
+          },
+          "beats": [
+            {
+              "id": "s4.sh7.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Backyard Club, best night ever!",
+              "source": {
+                "line": 91
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 2.27
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.27
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "duration": {
+        "estimate": 23.8
+      }
+    }
+  ],
+  "cuts": [],
+  "shorts": [
+    {
+      "id": "short-1",
+      "title": "The backyard at dusk → The backyard at night",
+      "from": "s1.sh2.b1",
+      "to": "s2.sh3.b1",
+      "reason": "run_to, exclamation, surprised reaction, scared reaction",
+      "hook": "Sam! Tonight is the big firefly count. I made a plan!",
+      "score": 2.62,
+      "seconds": 35.9
+    },
+    {
+      "id": "short-2",
+      "title": "The backyard at night → The backyard, a little later",
+      "from": "s2.sh4.b2",
+      "to": "s4.sh3.b2",
+      "reason": "visual effect, sound hit, scared reaction, question, run_to",
+      "hook": "Then what is THAT?",
+      "score": 4.88,
+      "seconds": 51.8
+    }
+  ],
+  "estimates": {
+    "seconds": 108.33,
+    "words": 180
+  }
+}

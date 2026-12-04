@@ -2,7 +2,7 @@
   "id": "sam",
   "game": "generic",
   "name": "Sam",
-  "description": "Easy-going teenager in a mustard hoodie and jeans. Procedural figure on the canonical skeleton, short hair, animated face.",
+  "description": "Easy-going teenager in a mustard hoodie and jeans. Procedural figure on the canonical skeleton, short hair, a shape-key mouth for lip sync.",
   "personality": "Relaxed, curious, easily impressed.",
   "source": {
     "procedural": "mannequin",
@@ -17,9 +17,14 @@
       "hands": "#c68a62",
       "eyes": "#2a1b12",
       "hair": "#2b1c10"
-    }
+    },
+    "mouth": "shapekeys"
   },
   "props": {},
-  "voice": { "engine": "piper", "model": "voice-libritts", "speaker": 180 },
+  "voice": {
+    "engine": "piper",
+    "model": "voice-libritts",
+    "speaker": 500
+  },
   "tags": ["hero"]
 }

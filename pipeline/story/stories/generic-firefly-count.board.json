@@ -1,0 +1,338 @@
+{
+  "schema": "screenflow.storyboard",
+  "version": 1,
+  "id": "firefly-count",
+  "title": "Firefly Count",
+  "logline": "At dusk Mira counts fireflies, and one lands on Sam.",
+  "game": "generic",
+  "format": "episode",
+  "aspect": "16:9",
+  "source": {
+    "path": "pipeline/story/stories/generic-firefly-count.md",
+    "sha256": "e783aba8c6f996496b5ea4a0e958b4bb03f9178c08221d1f93908970b4c6f67a",
+    "lines": 28
+  },
+  "plan": {
+    "interpreter": "claude-code",
+    "draftedAt": "2026-12-04T13:38:00.195Z",
+    "revisions": [
+      {
+        "by": "claude-code",
+        "at": "2026-12-04T13:38:20.905Z",
+        "note": "A two-character conversation for the dialogue system: Sam sits on the bench at dusk while Mira stands beside him. Over-the-shoulder and close-up shots alternate with the speaker. Mira speaks with Windows speech (Zira); Sam is written for ElevenLabs and speaks with his Piper fallback (speaker 500) while ElevenLabs is off, and says Mira as \"Meera\". One line is whispered, one is a question."
+      }
+    ],
+    "notes": []
+  },
+  "characters": [
+    {
+      "id": "mira",
+      "name": "Mira",
+      "cast": "cast.mira",
+      "personality": "bold, playful, always first up the ladder",
+      "appearance": {
+        "summary": "Energetic explorer in a teal jacket and dark trousers. Procedural figure on the canonical skeleton, long hair, a pixel mouth texture swapped for lip sync.",
+        "version": 2,
+        "sheetSha256": "9c77f3f186f32f44c7c2bf7b966c7727ceadd722cbd2280f41baf44547df48c1",
+        "turnaround": "cast.mira/turnaround.png"
+      },
+      "voice": {
+        "engine": "sapi",
+        "voice": "Microsoft Zira Desktop",
+        "language": "en-US",
+        "rate": 1.04
+      },
+      "inventory": []
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "cast": "cast.sam",
+      "personality": "relaxed, curious, easily impressed",
+      "appearance": {
+        "summary": "Easy-going teenager in a mustard hoodie and jeans. Procedural figure on the canonical skeleton, short hair, a shape-key mouth for lip sync.",
+        "version": 2,
+        "sheetSha256": "10e71395b3e4f4b3e70999af4de602cfb0750c44b20e065bbf554e48c9b954d5",
+        "turnaround": "cast.sam/turnaround.png"
+      },
+      "voice": {
+        "engine": "elevenlabs",
+        "voice": "Adam",
+        "model": "eleven_multilingual_v2",
+        "language": "en-US",
+        "pronunciations": {
+          "Mira": "Meera"
+        },
+        "fallback": {
+          "engine": "piper",
+          "model": "voice-libritts",
+          "speaker": 500,
+          "rate": 0.95,
+          "language": "en-US"
+        }
+      },
+      "inventory": []
+    }
+  ],
+  "items": {},
+  "locations": [
+    {
+      "id": "backyard",
+      "name": "Backyard with cabin",
+      "environment": "generic.env.backyard",
+      "description": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The backyard at dusk with fireflies",
+      "source": {
+        "line": 12,
+        "end": 27
+      },
+      "location": "backyard",
+      "timeOfDay": "sunset",
+      "lighting": "golden_hour",
+      "mood": "calm",
+      "music": {
+        "id": "shared.music.calm-loop",
+        "volume": 0.25
+      },
+      "props": [],
+      "cast": [
+        {
+          "character": "sam",
+          "at": [-3.5, 1.7, 0],
+          "facing": 20,
+          "emotion": "neutral"
+        },
+        {
+          "character": "mira",
+          "at": [-1.75, 2.3, 0],
+          "facing": "sam",
+          "emotion": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "id": "s1.sh1",
+          "camera": {
+            "size": "wide",
+            "subject": ["sam", "mira"],
+            "angle": "front",
+            "elevation": 8,
+            "move": "dolly_in",
+            "amount": 0.08
+          },
+          "beats": [
+            {
+              "id": "s1.sh1.b1",
+              "kind": "action",
+              "description": "Sam sits on the bench.",
+              "source": {
+                "line": 15
+              },
+              "actions": [
+                {
+                  "do": "sit",
+                  "who": "sam",
+                  "verb": "sits",
+                  "to": "bench"
+                }
+              ],
+              "duration": {
+                "estimate": 1.86
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 1.86
+          }
+        },
+        {
+          "id": "s1.sh2",
+          "camera": {
+            "preset": "over_shoulder",
+            "size": "medium_close",
+            "subject": "mira",
+            "over": "sam"
+          },
+          "beats": [
+            {
+              "id": "s1.sh2.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Sam! The fireflies are back. I counted forty-two already!",
+              "source": {
+                "line": 17
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 4.2
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 4.2
+          }
+        },
+        {
+          "id": "s1.sh3",
+          "camera": {
+            "preset": "closeup",
+            "size": "closeup",
+            "subject": "sam",
+            "angle": "three_quarter_right"
+          },
+          "beats": [
+            {
+              "id": "s1.sh3.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Forty-two? Last night there were only nine.",
+              "source": {
+                "line": 19
+              },
+              "emotion": "surprised",
+              "duration": {
+                "estimate": 3.43
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.43
+          }
+        },
+        {
+          "id": "s1.sh4",
+          "camera": {
+            "size": "medium_close",
+            "subject": "mira",
+            "angle": "three_quarter_left",
+            "move": "dolly_in",
+            "amount": 0.06
+          },
+          "beats": [
+            {
+              "id": "s1.sh4.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "Shh. Don't move. One just landed on your shoulder.",
+              "source": {
+                "line": 21
+              },
+              "direction": "whispering",
+              "duration": {
+                "estimate": 3.81
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.81
+          }
+        },
+        {
+          "id": "s1.sh5",
+          "camera": {
+            "preset": "closeup",
+            "size": "closeup",
+            "subject": "sam",
+            "angle": "front"
+          },
+          "beats": [
+            {
+              "id": "s1.sh5.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Mira, is it still there?",
+              "source": {
+                "line": 23
+              },
+              "emotion": "scared",
+              "duration": {
+                "estimate": 2.27
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 2.27
+          }
+        },
+        {
+          "id": "s1.sh6",
+          "camera": {
+            "preset": "over_shoulder",
+            "size": "medium_close",
+            "subject": "mira",
+            "over": "sam"
+          },
+          "beats": [
+            {
+              "id": "s1.sh6.b1",
+              "kind": "dialogue",
+              "character": "mira",
+              "text": "It's glowing. Hold still, and make a wish.",
+              "source": {
+                "line": 25
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 3.43
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.43
+          }
+        },
+        {
+          "id": "s1.sh7",
+          "camera": {
+            "size": "medium",
+            "subject": ["sam", "mira"],
+            "angle": "front",
+            "move": "dolly_in",
+            "amount": 0.06
+          },
+          "beats": [
+            {
+              "id": "s1.sh7.b1",
+              "kind": "dialogue",
+              "character": "sam",
+              "text": "Okay. I wish this summer never ends.",
+              "source": {
+                "line": 27
+              },
+              "emotion": "happy",
+              "duration": {
+                "estimate": 3.04
+              }
+            }
+          ],
+          "duration": {
+            "estimate": 3.04
+          }
+        }
+      ],
+      "continuity": {
+        "events": [],
+        "relationships": []
+      },
+      "world": {
+        "hour": 19.4,
+        "hourEnd": 19.9,
+        "fog": 0.008,
+        "weather": "fireflies"
+      },
+      "duration": {
+        "estimate": 22.04
+      }
+    }
+  ],
+  "cuts": [],
+  "estimates": {
+    "seconds": 22.04,
+    "words": 47
+  }
+}

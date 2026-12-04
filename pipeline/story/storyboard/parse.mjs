@@ -9,6 +9,7 @@
  */
 import { sha256Text } from '../library/registry.mjs';
 import { compatible, environmentsFor, sheetsFor } from './catalog.mjs';
+import { DIRECTION_WORDS } from '../voice/delivery.mjs';
 import { lex } from './lex.mjs';
 import {
   ACTIONS,
@@ -290,13 +291,15 @@ function sentenceActions(sentence, ctx) {
         ? 'stand_up'
         : /^(get|gets|got|picks)$/.test(w) && next === 'up' && w !== 'picks'
           ? 'get_up'
-          : /^(knocked|knocks)$/.test(w) && /^(down|over|out)$/.test(next)
-            ? 'knock_down'
-            : /^(falls|fell|topples|collapses)$/.test(w) && /^(over|down)$/.test(next)
+          : /^(look|looks|looked|glances)$/.test(w) && next === 'around'
+            ? 'look_around'
+            : /^(knocked|knocks)$/.test(w) && /^(down|over|out)$/.test(next)
               ? 'knock_down'
-              : /^(laugh|laughs|laughing|giggles|chuckles)$/.test(w)
-                ? 'laugh'
-                : null;
+              : /^(falls|fell|topples|collapses)$/.test(w) && /^(over|down)$/.test(next)
+                ? 'knock_down'
+                : /^(laugh|laughs|laughing|giggles|chuckles)$/.test(w)
+                  ? 'laugh'
+                  : null;
     if (phrase) {
       for (const who of subjects) {
         if (phrase === 'laugh') {
@@ -665,6 +668,9 @@ export function draft(scriptText, catalog, { path = 'script.md', game: forceGame
               acts.push({ do: v[1], who, verb: w.toLowerCase() });
           }
         }
+        // How it is said: "(whispering)", "(slowly, under her breath)" -> beat.direction.
+        const said = (t.directions ?? []).filter((d) => DIRECTION_WORDS.some(([re]) => re.test(d)));
+        if (said.length) b.direction = said.join(', ');
         if (
           who &&
           !b.emotion &&

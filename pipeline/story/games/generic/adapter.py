@@ -259,7 +259,7 @@ def build_character(sheet, ctx):
         ch = {"armature": arm, "bone_map": m["map"], "height": arm_height(arm), "face_unit": 0.0, "facing": m["facing"], "dropped": dropped}
         kind = "imported"
     else:
-        look = {k: src[k] for k in ("height", "build", "hair", "short_sleeves", "head_scale") if k in src}
+        look = {k: src[k] for k in ("height", "build", "hair", "short_sleeves", "head_scale", "mouth") if k in src}
         ch = mannequin(f"cast_{sheet['id']}", col, src.get("palette"), **look)
         kind = "mannequin"
     ch["collection"] = col
@@ -267,6 +267,13 @@ def build_character(sheet, ctx):
                         "faceUnit": ch["face_unit"], "facing": ch["facing"], "source": src.get("asset")}
     if ch.get("dropped"):
         ch["rig_record"]["droppedMeshes"] = ch["dropped"]
+    # An imported rig with a facial mesh: sheet "face": {"mouth": "shapekeys", "object": "...", "preset": "arkit"}.
+    face = sheet.get("face") or {}
+    if face.get("mouth") == "shapekeys" and face.get("object"):
+        ch["mouth"] = {"kind": "shapekeys", "object": face["object"], "preset": face.get("preset", "arkit"),
+                       **({"map": face["map"]} if face.get("map") else {})}
+    if ch.get("mouth"):
+        ch["rig_record"]["mouth"] = ch["mouth"]
     if ch["face_unit"]:
         ch["rig_record"]["faceBones"] = faces.FACE_BONES
     return ch

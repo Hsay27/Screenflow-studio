@@ -18,32 +18,65 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "screenflow.storyboard" },
-    "version": { "const": 1 },
-    "id": { "$ref": "#/$defs/slug" },
-    "title": { "type": "string", "minLength": 1 },
-    "logline": { "type": "string" },
-    "game": { "$ref": "#/$defs/slug" },
-    "series": { "$ref": "#/$defs/slug" },
-    "episode": { "type": "integer", "minimum": 1 },
-    "format": { "enum": ["short", "episode"] },
-    "aspect": { "enum": ["16:9", "9:16"] },
+    "schema": {
+      "const": "screenflow.storyboard"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/slug"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "logline": {
+      "type": "string"
+    },
+    "game": {
+      "$ref": "#/$defs/slug"
+    },
+    "series": {
+      "$ref": "#/$defs/slug"
+    },
+    "episode": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "format": {
+      "enum": ["short", "episode"]
+    },
+    "aspect": {
+      "enum": ["16:9", "9:16"]
+    },
     "source": {
       "type": "object",
       "required": ["path", "sha256"],
       "additionalProperties": false,
       "properties": {
-        "path": { "type": "string" },
-        "sha256": { "$ref": "#/$defs/sha256" },
-        "lines": { "type": "integer", "minimum": 0 }
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "lines": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "plan": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "interpreter": { "enum": ["heuristic", "claude-code"] },
-        "draftedAt": { "type": "string" },
+        "interpreter": {
+          "enum": ["heuristic", "claude-code"]
+        },
+        "draftedAt": {
+          "type": "string"
+        },
         "revisions": {
           "type": "array",
           "items": {
@@ -51,21 +84,41 @@
             "required": ["by", "note"],
             "additionalProperties": false,
             "properties": {
-              "by": { "type": "string" },
-              "at": { "type": "string" },
-              "note": { "type": "string" }
+              "by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
             }
           }
         },
-        "notes": { "type": "array", "items": { "type": "string" } }
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "narrator": {
       "type": "object",
       "additionalProperties": false,
-      "properties": { "voice": { "$ref": "#/$defs/voice" } }
+      "properties": {
+        "voice": {
+          "$ref": "#/$defs/voice"
+        }
+      }
     },
-    "characters": { "type": "array", "items": { "$ref": "#/$defs/character" } },
+    "characters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/character"
+      }
+    },
     "items": {
       "type": "object",
       "description": "Story items (inventory): id -> { name, asset }.",
@@ -73,11 +126,29 @@
         "type": "object",
         "required": ["name"],
         "additionalProperties": false,
-        "properties": { "name": { "type": "string" }, "asset": { "$ref": "#/$defs/assetId" } }
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/$defs/assetId"
+          }
+        }
       }
     },
-    "locations": { "type": "array", "items": { "$ref": "#/$defs/location" } },
-    "scenes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scene" } },
+    "locations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/location"
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/scene"
+      }
+    },
     "cuts": {
       "type": "array",
       "description": "Script lines deliberately left out, with the reason.",
@@ -86,27 +157,63 @@
         "required": ["line", "reason"],
         "additionalProperties": false,
         "properties": {
-          "line": { "type": "integer", "minimum": 1 },
-          "reason": { "type": "string", "minLength": 3 }
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3
+          }
         }
       }
     },
-    "shorts": { "type": "array", "items": { "$ref": "#/$defs/short" } },
+    "shorts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/short"
+      }
+    },
     "estimates": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "seconds": { "type": "number", "minimum": 0 },
-        "actualSeconds": { "type": ["number", "null"], "minimum": 0 },
-        "words": { "type": "integer", "minimum": 0 }
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "actualSeconds": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "words": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     }
   },
   "$defs": {
-    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-    "assetId": { "type": "string", "pattern": "^[a-z0-9-]+(\\.[a-z0-9_-]+)+$" },
-    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "assetId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+(\\.[a-z0-9_-]+)+$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
     "emotion": {
       "enum": ["neutral", "happy", "sad", "angry", "surprised", "thinking", "scared", "smug"]
     },
@@ -115,10 +222,164 @@
       "required": ["engine"],
       "additionalProperties": false,
       "properties": {
-        "engine": { "enum": ["piper", "sapi", "none"] },
-        "model": { "type": "string" },
-        "speaker": { "type": "integer", "minimum": 0 },
-        "rate": { "type": "number", "exclusiveMinimum": 0 }
+        "engine": {
+          "enum": ["sapi", "piper", "elevenlabs", "recording", "none"],
+          "description": "sapi: Windows built-in voices (free, local). piper: offline neural voices. elevenlabs: paid, used only when switched on in ~/.screenflow/voice.json. recording: your own takes."
+        },
+        "voice": {
+          "type": "string",
+          "description": "Windows voice name, or ElevenLabs voice name or id."
+        },
+        "model": {
+          "type": "string",
+          "description": "Piper voice (tools.json id) or ElevenLabs model id."
+        },
+        "speaker": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2,
+          "description": "Speed, 1 = normal."
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -6,
+          "maximum": 6,
+          "description": "Semitones, applied after synthesis."
+        },
+        "volume": {
+          "type": "number",
+          "minimum": -12,
+          "maximum": 6,
+          "description": "dB after levelling."
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "direction": {
+          "type": "string",
+          "description": "Default delivery, e.g. \"dry\", \"warm and slow\"."
+        },
+        "emotions": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/emotion"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rate": {
+                "type": "number"
+              },
+              "pitch": {
+                "type": "number"
+              },
+              "volume": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "pronunciations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Word -> how to say it. The script and subtitles keep the word."
+        },
+        "takes": {
+          "type": "string",
+          "description": "Folder of recordings named <beat-id>.wav (engine recording)."
+        },
+        "fallback": {
+          "type": "object",
+          "required": ["engine"],
+          "additionalProperties": false,
+          "properties": {
+            "engine": {
+              "enum": ["sapi", "piper", "elevenlabs", "recording", "none"],
+              "description": "sapi: Windows built-in voices (free, local). piper: offline neural voices. elevenlabs: paid, used only when switched on in ~/.screenflow/voice.json. recording: your own takes."
+            },
+            "voice": {
+              "type": "string",
+              "description": "Windows voice name, or ElevenLabs voice name or id."
+            },
+            "model": {
+              "type": "string",
+              "description": "Piper voice (tools.json id) or ElevenLabs model id."
+            },
+            "speaker": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rate": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2,
+              "description": "Speed, 1 = normal."
+            },
+            "pitch": {
+              "type": "number",
+              "minimum": -6,
+              "maximum": 6,
+              "description": "Semitones, applied after synthesis."
+            },
+            "volume": {
+              "type": "number",
+              "minimum": -12,
+              "maximum": 6,
+              "description": "dB after levelling."
+            },
+            "language": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+            },
+            "direction": {
+              "type": "string",
+              "description": "Default delivery, e.g. \"dry\", \"warm and slow\"."
+            },
+            "emotions": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/emotion"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "rate": {
+                    "type": "number"
+                  },
+                  "pitch": {
+                    "type": "number"
+                  },
+                  "volume": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "pronunciations": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Word -> how to say it. The script and subtitles keep the word."
+            },
+            "takes": {
+              "type": "string",
+              "description": "Folder of recordings named <beat-id>.wav (engine recording)."
+            }
+          },
+          "description": "The voice to use while this one cannot be (ElevenLabs switched off)."
+        }
       }
     },
     "character": {
@@ -126,29 +387,65 @@
       "required": ["id", "name"],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/slug" },
-        "name": { "type": "string" },
-        "aliases": { "type": "array", "items": { "type": "string" } },
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "name": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "cast": {
           "description": "Library cast member (cast.<id>) or null when no character sheet exists yet.",
-          "oneOf": [{ "$ref": "#/$defs/assetId" }, { "type": "null" }]
+          "oneOf": [
+            {
+              "$ref": "#/$defs/assetId"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
-        "personality": { "type": "string" },
+        "personality": {
+          "type": "string"
+        },
         "appearance": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "summary": { "type": "string" },
-            "version": { "type": "integer", "minimum": 1 },
-            "sheetSha256": { "$ref": "#/$defs/sha256" },
-            "turnaround": { "type": "string" }
+            "summary": {
+              "type": "string"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sheetSha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "turnaround": {
+              "type": "string"
+            }
           }
         },
-        "voice": { "$ref": "#/$defs/voice" },
-        "relationships": { "type": "object", "additionalProperties": { "type": "string" } },
+        "voice": {
+          "$ref": "#/$defs/voice"
+        },
+        "relationships": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
         "inventory": {
           "type": "array",
-          "items": { "$ref": "#/$defs/slug" },
+          "items": {
+            "$ref": "#/$defs/slug"
+          },
           "description": "Items held at the start of the story."
         }
       }
@@ -158,29 +455,55 @@
       "required": ["id", "environment"],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/slug" },
-        "name": { "type": "string" },
-        "environment": { "$ref": "#/$defs/assetId" },
-        "description": { "type": "string" }
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "$ref": "#/$defs/assetId"
+        },
+        "description": {
+          "type": "string"
+        }
       }
     },
     "place": {
       "description": "A named mark in the environment, a character id, or a position in metres.",
-      "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/vec3" }]
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/vec3"
+        }
+      ]
     },
     "scene": {
       "type": "object",
       "required": ["id", "location", "cast", "shots"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^s[0-9]+$" },
-        "title": { "type": "string" },
-        "source": { "$ref": "#/$defs/span" },
-        "location": { "$ref": "#/$defs/slug" },
+        "id": {
+          "type": "string",
+          "pattern": "^s[0-9]+$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/span"
+        },
+        "location": {
+          "$ref": "#/$defs/slug"
+        },
         "timeOfDay": {
           "enum": ["dawn", "day", "sunset", "night", "overcast", "underground", "interior", "neon"]
         },
-        "lighting": { "type": "string" },
+        "lighting": {
+          "type": "string"
+        },
         "world": {
           "type": "object",
           "additionalProperties": false,
@@ -188,7 +511,11 @@
           "properties": {
             "hour": {
               "oneOf": [
-                { "type": "number", "minimum": 0, "maximum": 24 },
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 24
+                },
                 {
                   "enum": [
                     "dawn",
@@ -209,7 +536,11 @@
             "hourEnd": {
               "description": "Animate the light from hour to hourEnd over the scene (day into night).",
               "oneOf": [
-                { "type": "number", "minimum": 0, "maximum": 24 },
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 24
+                },
                 {
                   "enum": [
                     "dawn",
@@ -233,31 +564,52 @@
               "maximum": 0.3,
               "description": "Fog density per metre (0.01 haze, 0.05 thick)."
             },
-            "fogColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "fogColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
             "weather": {
               "oneOf": [
-                { "enum": ["rain", "snow", "fireflies", "dust", "leaves", "embers"] },
+                {
+                  "enum": ["rain", "snow", "fireflies", "dust", "leaves", "embers"]
+                },
                 {
                   "type": "array",
-                  "items": { "enum": ["rain", "snow", "fireflies", "dust", "leaves", "embers"] }
+                  "items": {
+                    "enum": ["rain", "snow", "fireflies", "dust", "leaves", "embers"]
+                  }
                 }
               ]
             },
-            "style": { "enum": ["minecraft", "roblox", "generic", "fantasy", "tactical"] }
+            "style": {
+              "enum": ["minecraft", "roblox", "generic", "fantasy", "tactical"]
+            }
           }
         },
-        "atmosphere": { "type": "string" },
-        "mood": { "type": "string" },
+        "atmosphere": {
+          "type": "string"
+        },
+        "mood": {
+          "type": "string"
+        },
         "music": {
           "oneOf": [
-            { "type": "null" },
+            {
+              "type": "null"
+            },
             {
               "type": "object",
               "required": ["id"],
               "additionalProperties": false,
               "properties": {
-                "id": { "$ref": "#/$defs/assetId" },
-                "volume": { "type": "number", "minimum": 0, "maximum": 1 }
+                "id": {
+                  "$ref": "#/$defs/assetId"
+                },
+                "volume": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
               }
             }
           ]
@@ -269,11 +621,22 @@
             "required": ["id", "asset"],
             "additionalProperties": false,
             "properties": {
-              "id": { "$ref": "#/$defs/slug" },
-              "asset": { "$ref": "#/$defs/assetId" },
-              "at": { "$ref": "#/$defs/place" },
-              "yaw": { "type": "number" },
-              "scale": { "type": "number", "exclusiveMinimum": 0 },
+              "id": {
+                "$ref": "#/$defs/slug"
+              },
+              "asset": {
+                "$ref": "#/$defs/assetId"
+              },
+              "at": {
+                "$ref": "#/$defs/place"
+              },
+              "yaw": {
+                "type": "number"
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
               "item": {
                 "$ref": "#/$defs/slug",
                 "description": "This prop is that story item: it leaves the scene when someone picks it up."
@@ -292,20 +655,48 @@
             "required": ["character", "at"],
             "additionalProperties": false,
             "properties": {
-              "character": { "$ref": "#/$defs/slug" },
-              "at": { "$ref": "#/$defs/place" },
-              "facing": { "oneOf": [{ "type": "number" }, { "type": "string" }] },
-              "emotion": { "$ref": "#/$defs/emotion" },
-              "holding": { "$ref": "#/$defs/slug" }
+              "character": {
+                "$ref": "#/$defs/slug"
+              },
+              "at": {
+                "$ref": "#/$defs/place"
+              },
+              "facing": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "emotion": {
+                "$ref": "#/$defs/emotion"
+              },
+              "holding": {
+                "$ref": "#/$defs/slug"
+              }
             }
           }
         },
-        "shots": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/shot" } },
+        "shots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/shot"
+          }
+        },
         "continuity": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "events": { "type": "array", "items": { "type": "string" } },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
             "relationships": {
               "type": "array",
               "items": {
@@ -313,15 +704,31 @@
                 "required": ["a", "b", "is"],
                 "additionalProperties": false,
                 "properties": {
-                  "a": { "$ref": "#/$defs/slug" },
-                  "b": { "$ref": "#/$defs/slug" },
-                  "is": { "type": "string" }
+                  "a": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "b": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "is": {
+                    "type": "string"
+                  }
                 }
               }
             }
           }
         },
-        "duration": { "$ref": "#/$defs/duration" }
+        "duration": {
+          "$ref": "#/$defs/duration"
+        },
+        "ambience": {
+          "type": "string",
+          "description": "Background sound (an ambience asset id) or \"none\". Default: from the weather, the hour and the environment."
+        },
+        "transition": {
+          "enum": ["cut", "crossfade", "dip", "wipe"],
+          "description": "How the edited video goes INTO this scene (pnpm story:edit). Default: a dip to black when the place or time changes, else a crossfade."
+        }
       }
     },
     "shot": {
@@ -329,7 +736,10 @@
       "required": ["id", "camera", "beats"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^s[0-9]+\\.sh[0-9]+$" },
+        "id": {
+          "type": "string",
+          "pattern": "^s[0-9]+\\.sh[0-9]+$"
+        },
         "camera": {
           "type": "object",
           "required": ["size", "subject"],
@@ -348,9 +758,19 @@
             },
             "subject": {
               "oneOf": [
-                { "type": "string" },
-                { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-                { "$ref": "#/$defs/vec3" }
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                },
+                {
+                  "$ref": "#/$defs/vec3"
+                }
               ]
             },
             "angle": {
@@ -366,14 +786,20 @@
                     "over_shoulder"
                   ]
                 },
-                { "type": "number" }
+                {
+                  "type": "number"
+                }
               ]
             },
             "world": {
               "type": "boolean",
               "description": "Angle is measured from the scene front (-Y), not from the subject's facing."
             },
-            "elevation": { "type": "number", "minimum": -45, "maximum": 89 },
+            "elevation": {
+              "type": "number",
+              "minimum": -45,
+              "maximum": 89
+            },
             "move": {
               "enum": [
                 "static",
@@ -387,8 +813,14 @@
                 "handheld"
               ]
             },
-            "amount": { "type": "number" },
-            "lens": { "type": "number", "minimum": 8, "maximum": 300 },
+            "amount": {
+              "type": "number"
+            },
+            "lens": {
+              "type": "number",
+              "minimum": 8,
+              "maximum": 300
+            },
             "preset": {
               "enum": [
                 "establishing",
@@ -408,12 +840,24 @@
               "$ref": "#/$defs/slug",
               "description": "over_shoulder: the character whose shoulder the camera looks past."
             },
-            "side": { "enum": ["left", "right"] }
+            "side": {
+              "enum": ["left", "right"]
+            }
           }
         },
-        "notes": { "type": "string" },
-        "beats": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/beat" } },
-        "duration": { "$ref": "#/$defs/duration" }
+        "notes": {
+          "type": "string"
+        },
+        "beats": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/beat"
+          }
+        },
+        "duration": {
+          "$ref": "#/$defs/duration"
+        }
       }
     },
     "beat": {
@@ -421,24 +865,47 @@
       "required": ["id", "kind"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^s[0-9]+\\.sh[0-9]+\\.b[0-9]+$" },
-        "kind": { "enum": ["dialogue", "narration", "action", "pause"] },
-        "character": { "$ref": "#/$defs/slug" },
+        "id": {
+          "type": "string",
+          "pattern": "^s[0-9]+\\.sh[0-9]+\\.b[0-9]+$"
+        },
+        "kind": {
+          "enum": ["dialogue", "narration", "action", "pause"]
+        },
+        "character": {
+          "$ref": "#/$defs/slug"
+        },
         "text": {
           "type": "string",
           "description": "Spoken words exactly as in the script (stage directions removed)."
         },
-        "source": { "$ref": "#/$defs/span" },
+        "source": {
+          "$ref": "#/$defs/span"
+        },
         "edit": {
           "type": "object",
           "required": ["reason"],
           "additionalProperties": false,
           "description": "Present only when the spoken text differs from the script on purpose.",
-          "properties": { "reason": { "type": "string", "minLength": 3 } }
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 3
+            }
+          }
         },
-        "description": { "type": "string" },
-        "emotion": { "$ref": "#/$defs/emotion" },
-        "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+        "description": {
+          "type": "string"
+        },
+        "emotion": {
+          "$ref": "#/$defs/emotion"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
         "sfx": {
           "type": "array",
           "items": {
@@ -446,13 +913,19 @@
             "required": ["id"],
             "additionalProperties": false,
             "properties": {
-              "id": { "$ref": "#/$defs/assetId" },
+              "id": {
+                "$ref": "#/$defs/assetId"
+              },
               "at": {
                 "type": "number",
                 "minimum": 0,
                 "description": "Seconds after the beat starts."
               },
-              "volume": { "type": "number", "minimum": 0, "maximum": 2 }
+              "volume": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              }
             }
           }
         },
@@ -463,15 +936,38 @@
             "required": ["id"],
             "additionalProperties": false,
             "properties": {
-              "id": { "$ref": "#/$defs/assetId" },
-              "on": { "$ref": "#/$defs/place" },
-              "at": { "type": "number", "minimum": 0 },
-              "seconds": { "type": "number", "exclusiveMinimum": 0 }
+              "id": {
+                "$ref": "#/$defs/assetId"
+              },
+              "on": {
+                "$ref": "#/$defs/place"
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0
+              },
+              "seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
             }
           }
         },
-        "highlight": { "type": "string", "description": "Why this moment would work as a Short." },
-        "duration": { "$ref": "#/$defs/duration" }
+        "highlight": {
+          "type": "string",
+          "description": "Why this moment would work as a Short."
+        },
+        "duration": {
+          "$ref": "#/$defs/duration"
+        },
+        "direction": {
+          "type": "string",
+          "description": "How the line is said (\"whispering\", \"slowly\", \"shouting\"). Changes the voice, never the words."
+        },
+        "take": {
+          "type": "string",
+          "description": "A recording of this line (engine recording)."
+        }
       }
     },
     "action": {
@@ -483,22 +979,38 @@
           "type": "string",
           "description": "An action from vocab.mjs ACTIONS; anything else is reported as unsupported."
         },
-        "who": { "$ref": "#/$defs/slug" },
-        "to": { "$ref": "#/$defs/place" },
-        "target": { "$ref": "#/$defs/place" },
-        "item": { "$ref": "#/$defs/slug" },
-        "emotion": { "$ref": "#/$defs/emotion" },
+        "who": {
+          "$ref": "#/$defs/slug"
+        },
+        "to": {
+          "$ref": "#/$defs/place"
+        },
+        "target": {
+          "$ref": "#/$defs/place"
+        },
+        "item": {
+          "$ref": "#/$defs/slug"
+        },
+        "emotion": {
+          "$ref": "#/$defs/emotion"
+        },
         "at": {
           "type": "number",
           "minimum": 0,
           "description": "Seconds after the beat starts (default: after this character's previous action)."
         },
-        "seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "hand": {
           "enum": ["L", "R"],
           "description": "Which hand reaches (pick_up, give, open_door)."
         },
-        "verb": { "type": "string", "description": "The script's own word for it." }
+        "verb": {
+          "type": "string",
+          "description": "The script's own word for it."
+        }
       }
     },
     "span": {
@@ -506,17 +1018,32 @@
       "required": ["line"],
       "additionalProperties": false,
       "properties": {
-        "line": { "type": "integer", "minimum": 1 },
-        "end": { "type": "integer", "minimum": 1 }
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "duration": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "estimate": { "type": "number", "minimum": 0 },
-        "actual": { "type": ["number", "null"], "minimum": 0 },
-        "min": { "type": "number", "minimum": 0 }
+        "estimate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "actual": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "min": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     },
     "short": {
@@ -524,14 +1051,33 @@
       "required": ["id", "from", "to", "reason"],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/slug" },
-        "title": { "type": "string" },
-        "from": { "type": "string", "description": "First beat id." },
-        "to": { "type": "string", "description": "Last beat id." },
-        "reason": { "type": "string" },
-        "hook": { "type": "string" },
-        "score": { "type": "number" },
-        "seconds": { "type": "number", "minimum": 0 }
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string",
+          "description": "First beat id."
+        },
+        "to": {
+          "type": "string",
+          "description": "Last beat id."
+        },
+        "reason": {
+          "type": "string"
+        },
+        "hook": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     }
   }

@@ -187,14 +187,41 @@ def _frames(start, end):
     return fs
 
 
+CLOSE = ("closeup", "extreme_closeup", "medium_close")
+
+
+def aim_drop(sc, chars, c, frame, size):
+    """For a close shot of one character: how far its head is below where a
+    standing head would be (sitting, crouching, lying), so the camera aims at
+    the face. 0 for wide shots and groups."""
+    ch = chars.get(c.get("follow")) if c.get("follow") else None
+    if ch is None and len(c.get("subjects") or []) == 1:
+        ch = chars.get(c["subjects"][0])
+    if ch is None or size not in CLOSE:
+        return 0.0
+    head = ch["bone_map"].get("head")
+    a = ch["armature"]
+    if not head or head not in a.pose.bones:
+        return 0.0
+    sc.frame_set(frame)
+    bpy.context.view_layer.update()
+    pb = a.pose.bones[head]
+    centre = a.matrix_world @ ((pb.head + pb.tail) / 2)
+    h = ch["height"]
+    standing = ch["mover"].matrix_world.translation.z + h * presets.SHOTS[size]["aim"]
+    dz = centre.z - standing
+    return dz if dz < -0.08 * h else 0.0
+
+
 def _subject_point(chars, c, f, aim_k):
     """Where a shot looks at frame f: its follow character (moving) or the
-    fixed centre of its points."""
+    fixed centre of its points (lowered to a seated head for close shots)."""
     h = c.get("height", 1.8)
+    dz = c.get("aim_dz", 0.0)
     if c.get("follow") and c["follow"] in chars:
-        return loc_at(chars[c["follow"]]["mover"], f) + Vector((0, 0, h * aim_k))
+        return loc_at(chars[c["follow"]]["mover"], f) + Vector((0, 0, h * aim_k + dz))
     pts = [Vector(p) for p in c["points"]]
-    return sum(pts, Vector()) / len(pts) + Vector((0, 0, h * aim_k))
+    return sum(pts, Vector()) / len(pts) + Vector((0, 0, h * aim_k + dz))
 
 
 def make(sc, shot, chars, aspect):
@@ -213,6 +240,7 @@ def make(sc, shot, chars, aspect):
     aim_k = presets.SHOTS[size]["aim"]
     k_port = 1.0 if aspect >= 1 else {"medium": 1.3, "medium_close": 1.7, "closeup": 2.0}.get(size, 1.0)
     hf = h * k_port
+    c["aim_dz"] = aim_drop(sc, chars, c, s, size)
     one = chars.get(c.get("follow")) or (chars.get(c["subjects"][0]) if len(c.get("subjects") or []) == 1 else None)
     if one is not None:
         hf = max(hf, head_frame(one, size))
@@ -227,7 +255,7 @@ def _orbit_like(sc, name, c, chars, s, e, lens, d0, d1, el0, el1, az0, az1, aim_
     cam = _new(sc, name, lens)
     follow = chars[c["follow"]]["mover"] if c.get("follow") in chars else None
     if follow is not None:
-        _aim(sc, cam, name, follow=follow, offset=(0, 0, h * aim_k))
+        _aim(sc, cam, name, follow=follow, offset=(0, 0, h * aim_k + c.get("aim_dz", 0.0)))
     else:
         _aim(sc, cam, name, point=_subject_point(chars, c, s, aim_k))
 

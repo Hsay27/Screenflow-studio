@@ -46,6 +46,7 @@ export const KINDS = [
   'vfx',
   'sfx',
   'music',
+  'ambience',
   'model',
 ];
 export const SOURCE_TYPES = ['procedural', 'download', 'import'];

@@ -16,7 +16,7 @@ import textwrap
 import bpy
 from mathutils import Matrix, Vector
 
-from . import cameras, faces, geo, interact, library, mats, motion, presets, retarget, stage, world
+from . import cameras, faces, geo, interact, library, mats, motion, mouths, presets, retarget, stage, world
 from . import vfx as vfxlib
 
 
@@ -103,7 +103,7 @@ def _text(sc, cam, name, body, size, loc, mat, align_x="CENTER", align_y="BOTTOM
     return o
 
 
-def overlays(sc, cam, shot, captions, aspect):
+def overlays(sc, cam, shot, captions, aspect, slate=True):
     """Burn a slate (shot id and time) and the spoken line into the frame. Only
     this shot's camera sees them, so they cut with the shot."""
     white, black = _caption_mat()
@@ -121,9 +121,10 @@ def overlays(sc, cam, shot, captions, aspect):
                 o.hide_render = hidden
                 o.keyframe_insert("hide_render", frame=f)
 
-    slate = _text(sc, cam, f"slate_{shot['id']}", shot["id"].upper().replace(".", " · "), size * 0.8,
-                  (-half_w + half_w * 0.04, half_h - half_h * 0.05, -d), white, "LEFT", "TOP")
-    only([slate], shot["start"], shot["end"])
+    if slate:
+        tag = _text(sc, cam, f"slate_{shot['id']}", shot["id"].upper().replace(".", " · "), size * 0.8,
+                    (-half_w + half_w * 0.04, half_h - half_h * 0.05, -d), white, "LEFT", "TOP")
+        only([tag], shot["start"], shot["end"])
     width = 40 if aspect >= 1 else 26
     for i, c in enumerate(captions):
         who = "" if c["speaker"] == "narrator" else c["speaker"].upper() + ": "
@@ -282,16 +283,17 @@ def _make_camera(sc, shot, chars, F):
     aspect = sc.render.resolution_x / sc.render.resolution_y
     # A 9:16 frame is narrow: close sizes would be narrower than a head. Frame more height.
     k = PORTRAIT_WIDEN.get(size, 1.0) if aspect < 1 else 1.0
+    dz = cameras.aim_drop(sc, chars, c, shot["start"], size)  # a seated head is lower
     if follow and len(pts) == 1:
         k = max(k, cameras.head_frame(follow, size) / h)
         subject = follow["mover"]
         return presets.shot(sc, f"cam_{shot['id']}", size, subject, h * k, shot["start"], end, azim=c["azim"], elev=elev,
-                            move=move, amount=c.get("amount"), lens=lens, offset=(0, 0, h * s["aim"] * (1 - k)))
+                            move=move, amount=c.get("amount"), lens=lens, offset=(0, 0, h * s["aim"] * (1 - k) + dz))
     centre = sum(pts, Vector()) / len(pts)
     spread = max((p - centre).length for p in pts) * 2 if len(pts) > 1 else 0.0
     # Widen the framing so a group fits side by side (with a margin).
     h_eff = max(h * k, (spread + 1.4) / (s["frame"] * min(aspect, 1.6)))
-    offset = (0, 0, h * s["aim"] - h_eff * s["aim"])
+    offset = (0, 0, h * s["aim"] - h_eff * s["aim"] + dz)
     if move == "follow":
         move = "static"
     return presets.shot(sc, f"cam_{shot['id']}", size, tuple(centre), h_eff, shot["start"], end, azim=c["azim"], elev=elev,
@@ -533,9 +535,8 @@ def build_scene(ctx, spec, aspect):
         for f, name in t["expressions"]:
             stage.expression(ch, name, f)
         stage.blinks(ch, 1, F, ctx.rng)
-        if ch.get("face_unit"):
-            for ln in t["lines"]:
-                faces.lipsync(ch["armature"], ln["cues"], ln["start"], spec["fps"], ch["face_unit"], 0.0)
+        for ln in t["lines"]:  # bones, shape keys or a mouth texture, whatever this face has
+            mouths.lipsync(ch, ln["cues"], ln["start"], spec["fps"])
     # Items changing hands: a new copy appears in the receiver's hand, the giver's copy disappears.
     for cid, t in spec["tracks"].items():
         ch = chars.get(cid)
@@ -600,8 +601,10 @@ def build_scene(ctx, spec, aspect):
         if shot["start"] == 1:
             sc.camera = cam
         caps = [c for c in spec["captions"] if c["start"] < shot["end"] and c["end"] > shot["start"]]
-        if spec.get("overlays", True):
-            overlays(sc, cam, shot, caps, aspect)
+        ov = spec.get("overlays", True)
+        if ov is True or (isinstance(ov, dict) and (ov.get("slate", True) or ov.get("captions", True))):
+            show = ov if isinstance(ov, dict) else {}
+            overlays(sc, cam, shot, caps if show.get("captions", True) else [], aspect, slate=show.get("slate", True))
     weather = world_spec.get("weather") or []
     for w in [weather] if isinstance(weather, str) else weather:
         world.weather(sc, w, centre, F, seed=ctx.job.get("seed", 7))

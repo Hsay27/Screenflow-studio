@@ -5,7 +5,7 @@ import math
 import bpy
 from mathutils import Matrix, Vector
 
-from . import clips, faces, library, retarget
+from . import clips, faces, library, mouths, retarget
 
 
 def mover_for(arm, col, name):
@@ -38,6 +38,7 @@ def cast(asset_id, collection=None):
     r = rec.get("rig", {})
     return {"armature": arm, "mover": mover, "objects": list(col.all_objects), "bone_map": r.get("bones", {}),
             "height": r.get("height", 1.8), "face_unit": r.get("faceUnit", 0.0), "facing": r.get("facing", 0.0),
+            "mouth": r.get("mouth"),
             "id": asset_id, "record": rec, "collection": col}
 
 
@@ -221,11 +222,13 @@ def hold(ch, obj, bone, frame, offset=(0, 0, 0), pitch_deg=0.0):
 def expression(ch, name, frame):
     if ch.get("face_unit"):
         faces.set_expression(ch["armature"], name, frame, ch["face_unit"], 0.0)
+    mouths.expression(ch, name, frame)
 
 
 def blinks(ch, frame_start, frame_end, rng, base="neutral"):
     if ch.get("face_unit"):
         faces.blink_track(ch["armature"], frame_start, frame_end, rng, ch["face_unit"], base)
+    mouths.blinks(ch, frame_start, frame_end, rng)
 
 
 def _linear(obj):

@@ -59,11 +59,15 @@ export function writeManifest(out, m) {
   writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(m, null, 2)}\n`);
 }
 
-const framesOf = (dir) =>
+/** Frame number of "f_0042.png" (names grow a digit past 9999, so sort by number). */
+export const frameNumber = (f) => Number(/^f_(\d+)\.png$/.exec(f)?.[1] ?? NaN);
+export const byFrame = (a, b) => frameNumber(a) - frameNumber(b);
+
+export const framesOf = (dir) =>
   existsSync(dir)
     ? readdirSync(dir)
         .filter((f) => /^f_\d+\.png$/.test(f))
-        .sort()
+        .sort(byFrame)
     : [];
 
 /**

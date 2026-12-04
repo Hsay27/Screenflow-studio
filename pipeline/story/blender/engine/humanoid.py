@@ -8,7 +8,7 @@ adapter supplies its own proportions, palette and outfit pieces.
     joints(spec) -> named joint positions (so outfits can be placed)
     build(prefix, spec, outfit=fn(J, spec) -> [(mesh, bone)], collection) -> character dict
 """
-from . import faces, geo, mats, rig
+from . import faces, geo, mats, mouths, rig
 
 BUILDS = {"average": (1.0, 1.0), "broad": (1.18, 1.12), "slim": (0.9, 0.88)}  # (shoulder, limb) factors
 
@@ -87,12 +87,20 @@ def build(prefix, spec, outfit=None, collection=None, face=True):
     if face:
         fm = {"eye_white": mats.flat(f"{prefix}_eyew", "#f4f4f4", 0.4), "pupil": mats.flat(f"{prefix}_pupil", p.get("eyes", "#1b1b1b"), 0.3),
               "brow": M["hair"], "mouth": mats.flat(f"{prefix}_mouth", "#3a1a14", 0.6)}
+        which = ("eyes", "brows", "mouth") if spec.get("mouth", "bones") == "bones" else ("eyes", "brows")
         fb, fp = faces.face_parts("head", -J["head_h"] * 0.85 / 2, (0, J["head"] + J["head_h"] * 0.5), unit, fm, prefix,
-                                  eye_gap=1.5, eye_z=0.0, brow_z=1.3, mouth_z=-2.0)
+                                  parts=which, eye_gap=1.5, eye_z=0.0, brow_z=1.3, mouth_z=-2.0)
         B += fb
         parts += fp
     if outfit:
         parts += outfit(J, spec, M, collection)
     arm, mesh = rig.build(prefix, B, parts, collection)
+    mouth = None
+    kind = spec.get("mouth", "bones")
+    if face and kind in ("shapekeys", "texture"):
+        build_mouth = mouths.build_shapekey_mouth if kind == "shapekeys" else mouths.build_texture_mouth
+        obj = build_mouth(prefix, arm, "head", (0, J["head"] + J["head_h"] * 0.5 - 2.0 * unit), -J["head_h"] * 0.85 / 2, unit,
+                          collection)
+        mouth = {"kind": kind, "object": obj.name, "preset": "simple"}
     return {"armature": arm, "mesh": mesh, "bone_map": {b["name"]: b["name"] for b in B if not b["name"].startswith("face.")},
-            "height": H, "face_unit": unit, "facing": 0.0, "joints": J, "materials": M}
+            "height": H, "face_unit": unit, "facing": 0.0, "joints": J, "materials": M, "mouth": mouth}

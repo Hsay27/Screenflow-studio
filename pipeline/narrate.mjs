@@ -5,8 +5,8 @@
  *   node narrate.mjs <script.json> --provider elevenlabs|say [--voice <name-or-id>]
  *
  * elevenlabs: needs ELEVENLABS_API_KEY (env) or ~/.screenflow/elevenlabs.key
- * say:        built-in voice — macOS `say`, or on Windows System.Speech through
- *             say-win.ps1 (preview / fallback; word timings estimated).
+ * say:        built-in voice — macOS `say` (word timings estimated), or on
+ *             Windows System.Speech through say-win.ps1 (word timings measured).
  *             Windows voices: powershell -File pipeline/say-win.ps1 -ListVoices
  *
  * Outputs next to the script: <name>.wav (full output length, 24 kHz mono),
@@ -16,9 +16,12 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { elevenSpeak, elevenVoiceId as findElevenVoice } from './tts/elevenlabs.mjs';
+import { readJsonFile, sapiRate, sapiSpeak } from './tts/sapi.mjs';
+import { readWav } from './tts/wav.mjs';
+import { timeWords } from './tts/words.mjs';
 
 const RATE = 24000;
 const args = process.argv.slice(2);
@@ -38,122 +41,37 @@ const baseSpeed = Number(opt('speed', 1));
 
 // ------------------------------------------------------------ providers
 
-function apiKey() {
-  if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY.trim();
-  const f = join(process.env.SCREENFLOW_HOME || join(homedir(), '.screenflow'), 'elevenlabs.key');
-  if (existsSync(f)) return readFileSync(f, 'utf8').trim();
-  throw new Error(
-    'No ElevenLabs API key: set ELEVENLABS_API_KEY or create ~/.screenflow/elevenlabs.key',
-  );
-}
-
 async function elevenVoiceId(nameOrId) {
-  const res = await fetch('https://api.elevenlabs.io/v1/voices', {
-    headers: { 'xi-api-key': apiKey() },
-  });
-  if (!res.ok) throw new Error(`ElevenLabs voices: ${res.status} ${await res.text()}`);
-  const { voices } = await res.json();
-  if (!voices?.length) throw new Error('No voices available on this ElevenLabs account');
-  const v = nameOrId
-    ? voices.find(
-        (x) => x.voice_id === nameOrId || x.name.toLowerCase().startsWith(nameOrId.toLowerCase()),
-      )
-    : voices[0];
-  if (!v)
-    throw new Error(
-      `Voice "${nameOrId}" not found. Available: ${voices.map((x) => x.name).join(', ')}`,
-    );
-  console.log(`voice: ${v.name} (${v.voice_id})`);
-  return v.voice_id;
+  const id = await findElevenVoice(nameOrId);
+  console.log(`voice: ${nameOrId ?? 'first on the account'} (${id})`);
+  return id;
 }
 
 /** → { pcm: Int16Array @RATE, words: [{text,start,end}] (ms, relative) } */
 async function ttsEleven(text, voiceId, speed = 1) {
-  const res = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/with-timestamps?output_format=pcm_24000`,
-    {
-      method: 'POST',
-      headers: { 'xi-api-key': apiKey(), 'content-type': 'application/json' },
-      body: JSON.stringify({
-        text,
-        model_id: 'eleven_multilingual_v2',
-        voice_settings: {
-          stability: 0.5,
-          similarity_boost: 0.8,
-          style: 0.15,
-          use_speaker_boost: true,
-          speed,
-        },
-      }),
-    },
-  );
-  if (!res.ok) throw new Error(`ElevenLabs TTS: ${res.status} ${await res.text()}`);
-  const j = await res.json();
-  const buf = Buffer.from(j.audio_base64, 'base64');
-  const pcm = new Int16Array(buf.buffer, buf.byteOffset, Math.floor(buf.length / 2));
-  const a = j.alignment ?? j.normalized_alignment;
-  return {
-    pcm: Int16Array.from(pcm),
-    words: wordsFromChars(
-      a.characters,
-      a.character_start_times_seconds,
-      a.character_end_times_seconds,
-    ),
-  };
+  const r = await elevenSpeak(text, voiceId, { speed, style: 0.15 });
+  return { pcm: r.pcm, words: r.words };
 }
 
-function wordsFromChars(chars, starts, ends) {
-  const words = [];
-  let cur = null;
-  chars.forEach((c, i) => {
-    if (/\s/.test(c)) {
-      if (cur) words.push(cur);
-      cur = null;
-      return;
-    }
-    if (!cur) cur = { text: '', start: starts[i] * 1000, end: ends[i] * 1000 };
-    cur.text += c;
-    cur.end = ends[i] * 1000;
-  });
-  if (cur) words.push(cur);
-  return words;
-}
-
-function readWavPcm(file) {
-  const b = readFileSync(file);
-  let p = 12;
-  while (p < b.length) {
-    const id = b.toString('ascii', p, p + 4);
-    const size = b.readUInt32LE(p + 4);
-    if (id === 'data')
-      return new Int16Array(b.buffer.slice(b.byteOffset + p + 8, b.byteOffset + p + 8 + size));
-    p += 8 + size + (size % 2);
-  }
-  throw new Error('no data chunk');
-}
+const readWavPcm = (file) => readWav(file).pcm;
 
 function ttsSay(text, voice, speed = 1) {
   const dir = mkdtempSync(join(tmpdir(), 'say-'));
   const f = join(dir, 'seg.wav');
   if (win32) {
-    // System.Speech rate runs -10..10 and 10 is about 3x normal speed.
-    const rate = Math.round((10 * Math.log(speed)) / Math.log(3));
-    execFileSync('powershell.exe', [
-      '-NoProfile',
-      '-ExecutionPolicy',
-      'Bypass',
-      '-File',
-      join(dirname(fileURLToPath(import.meta.url)), 'say-win.ps1'),
-      '-OutFile',
-      f,
-      '-Text',
-      text,
-      ...(voice ? ['-Voice', voice] : []),
-      '-Rate',
-      String(rate),
-      '-SampleRate',
-      String(RATE),
+    // System.Speech measures where each word starts: real timings, not estimates.
+    const wf = join(dir, 'seg.words.json');
+    sapiSpeak([
+      { text, voice: voice || '', rate: sapiRate(speed), sampleRate: RATE, out: f, words: wf },
     ]);
+    const pcm = readWavPcm(f);
+    // Measured times on the script's own words (System.Speech drops punctuation).
+    const words = timeWords(readJsonFile(wf), text).map(({ text: t, start, end }) => ({
+      text: t,
+      start,
+      end,
+    }));
+    return { pcm, words };
   } else {
     execFileSync('say', [
       '-v',
@@ -191,7 +109,15 @@ const cacheDir = join(dirname(scriptPath), 'cache');
 mkdirSync(cacheDir, { recursive: true });
 const tts = async (text, speed) => {
   const key = createHash('sha1')
-    .update(JSON.stringify([provider, voiceId, text, speed]))
+    // Windows speech entries carry measured word timings since 2026-12; older ones were estimated.
+    // ElevenLabs keys are unchanged, so cached paid lines are never billed again.
+    .update(
+      JSON.stringify(
+        provider === 'say' && win32
+          ? [provider, voiceId, text, speed, 'sapi-words']
+          : [provider, voiceId, text, speed],
+      ),
+    )
     .digest('hex');
   const f = join(cacheDir, `${key}.json`);
   if (existsSync(f)) {

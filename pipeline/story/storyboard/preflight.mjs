@@ -28,6 +28,7 @@ import { walk } from './continuity.mjs';
 import { validate } from './jsonschema.mjs';
 import { spokenLines } from './lex.mjs';
 import { finish as advance, endPositions, plan, sceneWorld, schedule } from './timing.mjs';
+import { PAID, effectiveVoice, voiceIdentity } from '../voice/delivery.mjs';
 import { ACTIONS, EMOTIONS, levenshtein, norm } from './vocab.mjs';
 
 export const SCHEMA = JSON.parse(
@@ -66,7 +67,7 @@ const INSTEAD = {
   hide: 'walk_to (behind a mark)',
 };
 
-const AUDIO_KINDS = { music: 'music', sfx: 'sfx', vfx: 'vfx' };
+const AUDIO_KINDS = { music: 'music', sfx: 'sfx', vfx: 'vfx', ambience: 'ambience' };
 
 export function preflight(sb, catalog, { script = null, bible = null } = {}) {
   const issues = [];
@@ -211,7 +212,93 @@ export function preflight(sb, catalog, { script = null, bible = null } = {}) {
         );
     }
   }
-  const voiceKey = (v) => (v ? `${v.engine}/${v.model}/${v.speaker ?? 0}` : null);
+  // ---- voices as they will actually be used (ElevenLabs falls back while it is off)
+  const sys = catalog.system ?? {};
+  const paidAllowed = sys.paidAllowed ?? false;
+  const exists = sys.exists ?? (() => true);
+  const usedVoice = (v) => effectiveVoice(v, { paidAllowed });
+  const checkVoice = (v, where, who) => {
+    if (!v) return;
+    if (PAID.has(v.engine) && !paidAllowed) {
+      if (v.fallback)
+        add(
+          'info',
+          'paid-voice-off',
+          where,
+          `${who} uses the ${v.fallback.engine} fallback while ElevenLabs is off (no paid requests)`,
+        );
+      else
+        add(
+          'error',
+          'paid-voice-off',
+          where,
+          `${who} speaks with ElevenLabs, which is off (paid)`,
+          'add a local "fallback" voice for testing, or switch ElevenLabs on in ~/.screenflow/voice.json',
+        );
+    }
+    const u = usedVoice(v);
+    if (u.engine === 'sapi') {
+      if (sys.sapiVoices && !sys.sapiVoices.length)
+        add(
+          'error',
+          'voice-missing',
+          where,
+          `${who} uses Windows speech, which is not available here`,
+          'use piper',
+        );
+      else if (u.voice && sys.sapiVoices && !sys.sapiVoices.some((x) => x.name === u.voice))
+        add(
+          'error',
+          'voice-missing',
+          where,
+          `Windows voice "${u.voice}" is not installed`,
+          `installed: ${sys.sapiVoices.map((x) => x.name).join(', ')}`,
+        );
+      else if (
+        !u.voice &&
+        u.language &&
+        sys.sapiVoices &&
+        !sys.sapiVoices.some((x) =>
+          x.culture.toLowerCase().startsWith(u.language.toLowerCase().split('-')[0]),
+        )
+      )
+        add('error', 'voice-missing', where, `no Windows voice speaks ${u.language}`);
+    }
+    if (u.engine === 'piper' && u !== v && !catalog.voices[u.model ?? 'voice-libritts'])
+      add('error', 'voice-missing', where, `voice model ${u.model} is not installed`);
+    if (['piper', 'recording'].includes(u.engine) && sys.aligner === false)
+      add(
+        'warning',
+        'no-aligner',
+        where,
+        `${who}'s word timings will be estimated: the forced aligner (whisper.cpp) is not installed`,
+        'scripts/install-story-tools.ps1 -Only whisper,whisper-model',
+      );
+  };
+  for (const c of sb.characters) checkVoice(c.voice, `characters/${c.id}`, c.name);
+  checkVoice(sb.narrator?.voice, 'narrator', 'The narrator');
+  // Recordings: every line of a character with recorded takes needs its file.
+  for (const s2 of sb.scenes)
+    for (const sh of s2.shots)
+      for (const b of sh.beats) {
+        if (!b.text) continue;
+        const v = usedVoice(
+          b.kind === 'narration'
+            ? sb.narrator?.voice
+            : sb.characters.find((c) => c.id === b.character)?.voice,
+        );
+        if (v?.engine !== 'recording') continue;
+        const f = b.take ?? (v.takes ? `${v.takes.replace(/[\\/]+$/, '')}/${b.id}.wav` : null);
+        if (!f || !exists(f))
+          add(
+            'error',
+            'take-missing',
+            b.id,
+            `no recording for ${b.id}${f ? ` at ${f}` : ''}`,
+            'record it, or set beat.take',
+          );
+      }
+  const voiceKey = (v) => (v ? voiceIdentity(usedVoice(v)) : null);
   const speaking = new Set(
     sb.scenes.flatMap((s) =>
       s.shots.flatMap((sh) =>
@@ -295,6 +382,8 @@ export function preflight(sb, catalog, { script = null, bible = null } = {}) {
         'use day, golden_hour, overcast, night, studio, neon_dusk, dungeon or interior_warm',
       );
     if (s.music) asset(s.music.id, `${s.id}/music`, [AUDIO_KINDS.music], 'music');
+    if (s.ambience && s.ambience !== 'none')
+      asset(s.ambience, `${s.id}/ambience`, [AUDIO_KINDS.ambience], 'ambience');
     for (const p of s.props ?? []) {
       asset(
         p.asset,

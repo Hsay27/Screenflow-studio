@@ -24,6 +24,7 @@
       "name": "Photo studio with turntable",
       "aliases": ["studio", "stage", "turntable", "set"],
       "footsteps": "shared.sfx.footstep-stone",
+      "ambience": "shared.ambience.indoor",
       "center": [0, 0.6, 0],
       "marks": {
         "turntable": {
@@ -48,6 +49,7 @@
       "name": "Backyard with cabin",
       "aliases": ["backyard", "garden", "yard", "cabin", "outside"],
       "footsteps": "shared.sfx.footstep-grass",
+      "ambience": "shared.ambience.meadow",
       "center": [0, 0.5, 0],
       "marks": {
         "yard": {
