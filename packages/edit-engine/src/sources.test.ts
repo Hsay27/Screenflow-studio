@@ -200,3 +200,84 @@ describe('extra sources', () => {
     expect(quiet.extras[0]!.volume).toBe(0.2);
   });
 });
+
+describe('dialogue scenes (animation projects)', () => {
+  it('captions can carry measured word timings, checked against their words', () => {
+    const e = applyOperation(
+      base(),
+      {
+        op: 'add_captions',
+        captions: [
+          {
+            start: 1000,
+            end: 2600,
+            text: 'Race you there!',
+            words: [
+              { start: 1000, end: 1300 },
+              { start: 1300, end: 1500 },
+              { start: 1900, end: 2500 },
+            ],
+          },
+        ],
+      },
+      ctx,
+    );
+    expect(e.captions[0]!.words).toHaveLength(3);
+    // Wrong count, or a word outside its caption: refused with a reason.
+    expect(() =>
+      applyOperation(
+        base(),
+        {
+          op: 'add_captions',
+          captions: [{ start: 0, end: 1000, text: 'two words', words: [{ start: 0, end: 500 }] }],
+        },
+        ctx,
+      ),
+    ).toThrow(/1 timings for 2 words/);
+    expect(() =>
+      applyOperation(
+        base(),
+        {
+          op: 'add_captions',
+          captions: [
+            {
+              start: 0,
+              end: 1000,
+              text: 'two words',
+              words: [
+                { start: 0, end: 500 },
+                { start: 600, end: 1500 },
+              ],
+            },
+          ],
+        },
+        ctx,
+      ),
+    ).toThrow(/outside the caption/);
+    // Editing the text by hand drops timings that no longer fit.
+    const id = e.captions[0]!.id;
+    const edited = applyOperation(
+      e,
+      { op: 'update_caption', id, patch: { text: 'Race you to the lookout!' } },
+      ctx,
+    );
+    expect(edited.captions[0]!.words).toBeUndefined();
+    expect(edited.captions[0]!.text).toBe('Race you to the lookout!');
+  });
+
+  it('an added clip can be marked as speech so music ducks under it', () => {
+    const e = applyOperation(base(), video('end'), ctx);
+    const x = e.extras[0]!;
+    expect(x.ducksMusic).toBe(false);
+    const marked = applyOperation(
+      e,
+      { op: 'update_source', id: x.id, patch: { ducksMusic: true } },
+      ctx,
+    );
+    expect(marked.extras[0]!.ducksMusic).toBe(true);
+    // Older saved edits without the field still load.
+    const { ducksMusic: _d, ...old } = x;
+    const parsed = parseEdit(JSON.stringify({ ...e, extras: [old] }));
+    expect(parsed.ok && parsed.value.extras[0]!.ducksMusic).toBe(false);
+  });
+});

@@ -317,16 +317,49 @@ export const TextOverlaySchema = TextOverlayBaseSchema.refine(
 );
 export type TextOverlay = z.infer<typeof TextOverlaySchema>;
 
+/** When each word of a caption is spoken (SOURCE ms), measured from the voice. */
+export const CaptionWordSchema = z.object({ start: ms, end: ms });
+
 export const CaptionBaseSchema = z.object({
   id,
   start: ms,
   end: ms,
   text: z.string().min(1).max(500),
+  /**
+   * Optional measured timing, one entry per word of `text` (split on spaces).
+   * Word-highlighting presets (bold-pop, karaoke, keyword) follow it instead
+   * of spreading the words over the caption by length.
+   */
+  words: z.array(CaptionWordSchema).max(200).optional(),
 });
+
+/** Why a caption's word timings do not fit its text and times, or null. */
+export function captionWordsProblem(c: {
+  start: number;
+  end: number;
+  text: string;
+  words?: { start: number; end: number }[] | undefined;
+}): string | null {
+  if (!c.words) return null;
+  const n = c.text.split(/\s+/).filter(Boolean).length;
+  if (c.words.length !== n) return `caption words: ${c.words.length} timings for ${n} words`;
+  let prev = c.start;
+  for (const [i, w] of c.words.entries()) {
+    if (w.end < w.start) return `caption words: word ${i + 1} ends before it starts`;
+    if (w.start < prev - 1) return `caption words: word ${i + 1} starts before the previous word`;
+    if (w.start < c.start - 1 || w.end > c.end + 1)
+      return `caption words: word ${i + 1} is outside the caption`;
+    prev = w.start;
+  }
+  return null;
+}
+
 export const CaptionSchema = CaptionBaseSchema.refine(
   (c) => c.end > c.start,
   'caption end must be after start',
-);
+).refine((c) => captionWordsProblem(c) === null, {
+  message: 'caption word timings must match the words, in order, inside the caption',
+});
 export type Caption = z.infer<typeof CaptionSchema>;
 
 export const CaptionStyleSchema = z.object({
@@ -439,6 +472,11 @@ export const ExtraSourceSchema = z.object({
   hasAudio: z.boolean().default(false),
   /** Volume of the clip's own sound (videos with audio). */
   volume: z.number().min(0).max(2).default(1),
+  /**
+   * The clip's own sound is speech (dialogue, narration): background music
+   * ducks under it while it plays, like it does under the voiceover.
+   */
+  ducksMusic: z.boolean().default(false),
   /** Scene background colour. */
   color: color.default('#0b0b12'),
 });

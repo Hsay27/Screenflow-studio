@@ -65,6 +65,8 @@ export class Playback {
   private voiceoverLoading = false;
   private voDuck: { db: number; fn: (outMs: number) => number } | null = null;
   private voData: Float32Array | null = null;
+  /** Speech in added clips (ducksMusic): decoded once per asset for the music-ducking curve. */
+  private clipDuck = new Map<string, { db: number; fn: ((ms: number) => number) | null }>();
   private voRate = 44100;
 
   /** Load/replace the narration track (plays once on the output timeline). */
@@ -94,6 +96,37 @@ export class Playback {
     } catch {
       this.voData = null;
     }
+  }
+  /** Music gain from a speaking added clip at this SOURCE time (1 when none). */
+  private clipDuckGain(edit: ProjectEdit, sourceT: number, db: number): number {
+    const x = (edit.extras ?? []).find(
+      (s) =>
+        s.ducksMusic &&
+        s.kind === 'video' &&
+        s.hasAudio &&
+        sourceT >= s.start &&
+        sourceT < s.start + s.durationMs,
+    );
+    if (!x?.assetId) return 1;
+    const have = this.clipDuck.get(x.assetId);
+    if (have && have.db === db) return have.fn ? have.fn(sourceT - x.start) : 1;
+    if (!have) {
+      this.clipDuck.set(x.assetId, { db, fn: null });
+      const id = x.assetId;
+      void (async () => {
+        try {
+          const asset = await getAsset(id);
+          if (!asset) return;
+          const ac = new OfflineAudioContext(1, 1, 44100);
+          const buf = await ac.decodeAudioData(await asset.file.arrayBuffer());
+          const data = buf.getChannelData(0);
+          this.clipDuck.set(id, { db, fn: speechDuckCurve(data, buf.sampleRate, db) });
+        } catch {
+          this.clipDuck.set(id, { db, fn: null });
+        }
+      })();
+    } else this.clipDuck.delete(x.assetId); // ducking depth changed: decode again
+    return 1;
   }
   private urls: string[] = [];
   /** Extra sources (other videos, stills) by id, loaded when first needed. */
@@ -460,6 +493,8 @@ export class Playback {
           a.enhance.duckingDb,
         );
       }
+      if (key === 'music' && a.enhance.ducking)
+        g *= this.clipDuckGain(edit, sourceT, a.enhance.duckingDb);
       if (key === 'music' && a.enhance.ducking && this.voData) {
         if (this.voDuck?.db !== a.enhance.duckingDb)
           this.voDuck = {

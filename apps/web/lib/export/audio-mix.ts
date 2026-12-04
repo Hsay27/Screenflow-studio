@@ -167,6 +167,21 @@ export function speechDuckCurve(
   };
 }
 
+/** Speech in an added clip: SOURCE range and a gain curve over its own time. */
+export interface ClipDuck {
+  start: number;
+  end: number;
+  fn: (ms: number) => number;
+}
+
+/** Music gain at a SOURCE time from the speaking clip playing there (1 elsewhere). */
+export function clipDuckGain(ducks: readonly ClipDuck[], sourceMs: number): number {
+  if (Number.isNaN(sourceMs)) return 1;
+  for (const d of ducks)
+    if (sourceMs >= d.start && sourceMs < d.end) return d.fn(sourceMs - d.start);
+  return 1;
+}
+
 export interface VoiceProcessing {
   curves: EnhanceCurves;
   enhance: AudioEnhance;
@@ -204,6 +219,11 @@ export async function mixBlock(
     reader: MusicReader;
     settings: AudioTrackSettings;
     duck: { curves: EnhanceCurves; db: number; offsetMs: number } | null;
+    /**
+     * Added clips whose own sound is speech: while one plays, music ducks
+     * under it. fn takes ms from the clip's start (its SOURCE start).
+     */
+    clipDucks?: readonly ClipDuck[];
   } | null,
   sfx: {
     events: readonly SfxEvent[];
@@ -261,12 +281,14 @@ export async function mixBlock(
     const f = fade(music.settings);
     const duck = music.duck;
     const voDuck = voiceover?.duck ?? null;
+    const clipDucks = music.clipDucks ?? [];
     music.reader.mixInto(out, outStart, n, (i) => {
       const st = srcTime[i]!;
       return (
         f(i) *
         (duck && !Number.isNaN(st) ? duckGainAt(duck.curves, st - duck.offsetMs, duck.db) : 1) *
-        (voDuck ? voDuck(outStart + (i / MIX_RATE) * 1000) : 1)
+        (voDuck ? voDuck(outStart + (i / MIX_RATE) * 1000) : 1) *
+        clipDuckGain(clipDucks, st)
       );
     });
   }

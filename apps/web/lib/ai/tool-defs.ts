@@ -323,7 +323,7 @@ export const TOOL_DEFS: ToolDef[] = [
     name: 'add_captions',
     kind: 'write',
     description:
-      'Stage subtitle captions (SOURCE ms). Only use text the user provided or that exists in the transcript — never invent speech.',
+      'Stage subtitle captions (SOURCE ms). Optional words: the measured SOURCE ms of each word of the text (split on spaces, in order), so word-highlighting presets follow the real speech. Only use text the user provided or that exists in the transcript — never invent speech.',
     input: opInput('add_captions'),
   },
   {
@@ -448,7 +448,7 @@ export const TOOL_DEFS: ToolDef[] = [
     name: 'update_source',
     kind: 'write',
     description:
-      'Change an added source (id from get_timeline): name, volume of its own sound (0..2), scene colour.',
+      'Change an added source (id from get_timeline): name, volume of its own sound (0..2), scene colour, ducksMusic (its sound is speech: background music ducks under it while it plays).',
     input: opInput('update_source'),
   },
   {

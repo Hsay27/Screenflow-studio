@@ -1331,9 +1331,9 @@ function drawCaptions(
     return;
   }
 
-  // Word-timed presets. Word times are spread over the caption by length
-  // (captions carry sentence timing; this tracks speech closely enough).
-  const words = timedWords(cap.text, cap.start, cap.end);
+  // Word-timed presets: measured word times when the caption has them,
+  // otherwise spread over the caption by length.
+  const words = timedWords(cap.text, cap.start, cap.end, cap.words);
   if (!words.length) {
     ctx.restore();
     return;
@@ -1458,6 +1458,7 @@ export function timedWords(
   text: string,
   start: number,
   end: number,
+  measured?: readonly { start: number; end: number }[],
 ): { text: string; start: number; end: number; emphasis: boolean }[] {
   const raw = text.split(/\s+/).filter(Boolean);
   if (!raw.length) return [];
@@ -1484,6 +1485,14 @@ export function timedWords(
     });
     if (best >= 0) tokens[best]!.emphasis = true;
   }
+  if (measured && measured.length === tokens.length)
+    return tokens.map((tok, i) => ({
+      text: tok.text,
+      start: measured[i]!.start,
+      // A word stays lit until the next one starts (no flicker in short gaps).
+      end: Math.max(measured[i]!.end, measured[i + 1]?.start ?? measured[i]!.end),
+      emphasis: tok.emphasis,
+    }));
   const weights = tokens.map((t) => t.text.length + 2);
   const total = weights.reduce((a, b) => a + b, 0);
   let t = start;

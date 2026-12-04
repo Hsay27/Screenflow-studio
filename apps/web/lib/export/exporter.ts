@@ -46,6 +46,7 @@ import {
   mixBlock,
   speechDuckCurve,
   toAudioBuffer,
+  type ClipDuck,
   type MixTrack,
 } from './audio-mix';
 
@@ -254,6 +255,20 @@ export async function exportVideo(
   if (edit.audio.music && !edit.audio.music.settings.muted) {
     const a = await getAsset(edit.audio.music.assetId);
     const r = a ? await MusicReader.open(a.file) : null;
+    // Added clips marked as speech (dialogue scenes) duck the music too.
+    const clipDucks: ClipDuck[] = [];
+    if (r && enhance.ducking)
+      for (const x of edit.extras ?? []) {
+        if (x.kind !== 'video' || !x.hasAudio || !x.ducksMusic || !x.assetId) continue;
+        const xa = await getAsset(x.assetId);
+        const xr = xa ? await MusicReader.open(xa.file).catch(() => null) : null;
+        if (xr)
+          clipDucks.push({
+            start: x.start,
+            end: x.start + x.durationMs,
+            fn: speechDuckCurve(xr.data[0]!, MIX_RATE, enhance.duckingDb),
+          });
+      }
     if (r)
       music = {
         reader: r,
@@ -262,6 +277,7 @@ export async function exportVideo(
           enhance.ducking && curves
             ? { curves, db: enhance.duckingDb, offsetMs: voiceOffset }
             : null,
+        clipDucks,
       };
   }
   const sfxEv = sfxEvents(edit);

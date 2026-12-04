@@ -18,6 +18,7 @@ import {
   CursorStyleSchema,
   EasingSchema,
   FrameStyleSchema,
+  captionWordsProblem,
   ProjectEditV2Schema,
   TextOverlayBaseSchema,
   TransitionsSchema,
@@ -200,7 +201,18 @@ export const EditOperationSchema = z.discriminatedUnion('op', [
   z.object({
     op: z.literal('add_captions'),
     captions: z
-      .array(z.object({ start: ms, end: ms, text: z.string().min(1).max(500) }))
+      .array(
+        z.object({
+          start: ms,
+          end: ms,
+          text: z.string().min(1).max(500),
+          words: z
+            .array(z.object({ start: ms, end: ms }))
+            .max(200)
+            .optional()
+            .describe('Measured SOURCE ms of each word of text (split on spaces), in order'),
+        }),
+      )
       .min(1)
       .max(2000),
     replace: z.boolean().default(false),
@@ -303,6 +315,7 @@ export const EditOperationSchema = z.discriminatedUnion('op', [
       .object({
         name: z.string().min(1).max(200).optional(),
         volume: z.number().min(0).max(2).optional(),
+        ducksMusic: z.boolean().optional(),
         color: z
           .string()
           .regex(/^#[0-9a-fA-F]{6}$/)
@@ -665,13 +678,22 @@ export function applyOperation(
       const base = op.replace ? [] : e.captions;
       const make = idFactory('cap', base);
       const added = op.captions.map((c) => ({ ...c, id: make() }));
+      for (const [i, c] of added.entries()) {
+        const bad = captionWordsProblem(c);
+        if (bad) throw new EditError(`add_captions: caption ${i + 1}: ${bad}`);
+      }
       e = { ...e, captions: [...base, ...added].sort((a, b) => a.start - b.start) };
       break;
     }
     case 'update_caption': {
       const i = requireIn(e.captions, op.id, 'Caption');
       const captions = [...e.captions];
-      captions[i] = { ...captions[i]!, ...op.patch } as ProjectEdit['captions'][number];
+      const next = { ...captions[i]!, ...op.patch } as ProjectEdit['captions'][number];
+      // New text without new word timings: the old timings no longer fit (manual edit).
+      if (op.patch.text !== undefined && op.patch.words === undefined) delete next.words;
+      const bad = captionWordsProblem(next);
+      if (bad) throw new EditError(`update_caption: ${bad}`);
+      captions[i] = next;
       e = { ...e, captions };
       break;
     }
@@ -819,6 +841,7 @@ export function applyOperation(
         height: src.height,
         hasAudio: src.kind === 'video' && !!src.hasAudio,
         volume: src.volume ?? 1,
+        ducksMusic: false,
         color: src.color ?? '#0b0b12',
       };
       let clips = e.clips;

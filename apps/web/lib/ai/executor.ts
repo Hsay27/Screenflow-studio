@@ -11,6 +11,7 @@ import {
   locateSource,
   outputDuration,
   outputToSource,
+  sourceEnd,
   sourceRangeToOutput,
   sourceToOutput,
   type EditOperation,
@@ -157,7 +158,9 @@ function summarizeEdit(edit: ProjectEdit, p: ProjectRecord) {
         name: x.name,
         sourceStart: r1(x.start),
         sourceEnd: r1(x.start + x.durationMs),
-        ...(x.kind === 'video' ? { hasAudio: x.hasAudio, volume: x.volume } : {}),
+        ...(x.kind === 'video'
+          ? { hasAudio: x.hasAudio, volume: x.volume, ducksMusic: x.ducksMusic }
+          : {}),
         ...(x.kind === 'scene' ? { color: x.color } : {}),
       })),
     ],
@@ -195,6 +198,16 @@ function summarizeEdit(edit: ProjectEdit, p: ProjectRecord) {
       text: c.text,
       sourceStart: r1(c.start),
       sourceEnd: r1(c.end),
+      ...(c.words ? { wordTimings: c.words.length } : {}),
+    })),
+    images: (edit.images ?? []).map((i) => ({
+      id: i.id,
+      sourceStart: r1(i.start),
+      sourceEnd: r1(i.end),
+      x: i.x,
+      y: i.y,
+      size: i.size,
+      frame: i.frame,
     })),
     blurs: edit.blurs.map((b) => ({
       id: b.id,
@@ -878,7 +891,11 @@ export async function executeTool(
                     op: 'add_image',
                     image: {
                       start: at,
-                      end: Math.min(p.durationMs, at + Number(input.duration_ms ?? 3000)),
+                      // Cards can sit on added clips and scenes too (after the main recording).
+                      end: Math.min(
+                        sourceEnd(p.durationMs, draft.edit.extras),
+                        at + Number(input.duration_ms ?? 3000),
+                      ),
                       assetId: asset.id,
                       frame: (input.frame as 'phone') ?? 'phone',
                     },

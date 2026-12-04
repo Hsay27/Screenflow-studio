@@ -257,6 +257,25 @@ describe('renderFrame', () => {
     expect(two.filter((x) => x.emphasis).map((x) => x.text)).toEqual(['the', 'real', 'secret']);
   });
 
+  it('follows measured word timings when a caption has them', () => {
+    const w = timedWords('Race you there!', 1000, 3000, [
+      { start: 1000, end: 1300 },
+      { start: 1300, end: 1450 },
+      { start: 2100, end: 2900 },
+    ]);
+    expect(w.map((x) => [x.text, x.start])).toEqual([
+      ['Race', 1000],
+      ['you', 1300],
+      ['there!', 2100],
+    ]);
+    // A word stays lit through a pause until the next word starts.
+    expect(w[1]!.end).toBe(2100);
+    expect(w[2]!.end).toBe(2900);
+    // Timings that do not match the words are ignored (spread by length instead).
+    const spread = timedWords('Race you there!', 1000, 3000, [{ start: 1000, end: 2000 }]);
+    expect(spread[2]!.end).toBeCloseTo(3000, 5);
+  });
+
   it('renders every caption preset without throwing', () => {
     const base = createDefaultEdit(new Date('2026-11-12T00:00:00Z'), 10_000);
     const fakeImg = {} as CanvasImageSource;
